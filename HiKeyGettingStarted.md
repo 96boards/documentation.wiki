@@ -38,7 +38,7 @@ To get started you will need a power supply, an HDMI monitor and a USB keyboard 
 ### Power Supply
 The HiKey board requires an external power supply providing 12V at 2A. (The board will also work with 9V or 15V power supplies). It is not possible to power the board from a USB power supply because the board can use more power than is available from a standard USB power supply.
  
-The HiKey board uses a standard DC Jack with a 1.7mm barrel, center pin positive. An adapter cable is provided with the board to also enable the use of power supplies with 2.1mm barrel jacks. 
+The HiKey board uses a standard DC Jack with a 1.7mm barrel, center pin positive. An adapter cable is provided with the board to also enable the use of power supplies with 2.1mm barrel jacks.
 
 ### Monitor, Keyboard and Mouse
 A standard monitor or TV supporting 720p resolution is required. The keyboard and mouse can be combined or separate. 
@@ -179,7 +179,7 @@ Users may install a version of the Android Open Source Project (AOSP) onto the H
 - AOSP Android Lollipop latest release (5.1)
 
 Download the following files from:
-[http://builds.96boards.org/releases/hikey/linaro/aosp/latest](http://builds.96boards.org/releases/hikey/linaro/aosp/latest)
+[http://builds.96boards.org/releases/hikey/linaro/aosp/15.06](http://builds.96boards.org/releases/hikey/linaro/aosp/15.06)
 - boot_fat.img.tar.xz
 - cache.img.tar.xz
 - system.img.tar.xz
@@ -232,9 +232,9 @@ Once fastboot is installed on the Linux PC proceed as follows:
 ### Debian Linux OS
 
 Download the following files onto your Linux PC from: 
-[http://builds.96boards.org/releases/hikey/linaro/debian/latest](http://builds.96boards.org/releases/hikey/linaro/debian/latest)
+[http://builds.96boards.org/releases/hikey/linaro/debian/15.06](http://builds.96boards.org/releases/hikey/linaro/debian/15.06)
 - boot-fat.emmc.img.gz
-- hikey-jessie_alip_2015MMDD-nnn.emmc.img.gz
+- hikey-jessie_alip_20150701-323.emmc.img.gz
 - ptable-linux.img
 
 Note that the jessie image is a large file and may take several minutes (or longer on a slow internet connection) to load. You will need to accept the end user license for the Mali GPU software before you are able to download the OS image. 
@@ -256,7 +256,7 @@ Note: The larger system file will take longer and will be loaded in several chun
 ```
 $ sudo fastboot flash ptable ptable-linux.img
 $ sudo fastboot flash boot boot-fat.emmc.img
-$ sudo fastboot flash system hikey-jessie_alip_2015MMDD-nnn.emmc.img
+$ sudo fastboot flash system hikey-jessie_alip_20150701-323.emmc.img
 ```
 When completed, power down the HiKey, remove Link 5-6 and power up the HiKey.  If you wish to use a keyboard and mouse in the Type A USB ports remember to remove the microUSB cable. 
 
@@ -269,15 +269,15 @@ The built-in HiKey eMMC boot software also enables booting a kernel and root fil
 This section describes how to prepare a bootable SD card.
 
 Download the following file onto your Linux PC from: 
-[http://builds.96boards.org/releases/hikey/linaro/debian/latest](http://builds.96boards.org/releases/hikey/linaro/debian/latest)
-  - hikey-jessie_alip_2015MMDD-nnn.img.gz
+[http://builds.96boards.org/releases/hikey/linaro/debian/15.06](http://builds.96boards.org/releases/hikey/linaro/debian/15.06)
+  - hikey-jessie_alip_20150701-323.img.gz
 
 Unzip the .gz file.  Install an SD card into your Linux PC. Make sure that you know the SD card device node before carrying out the next step.
 
 **Note:** for this example we assume the device node is `/dev/sdb`. Replace with your assigned SD card device.
 
 ```
-$ sudo dd if=hikey-jessie_alip_2015MMDD-nnn.img of=/dev/[sdb] bs=4M oflag=sync status=noxfer
+$ sudo dd if=hikey-jessie_alip_20150701-323.img of=/dev/[sdb] bs=4M oflag=sync status=noxfer
 ```
 
 If your SD card is more than 2GB capacity you may want to change the rootfs to use the rest of the SD card as follows:
@@ -304,7 +304,7 @@ Note: Do not mount and access other partitions on the eMMC unless you are an exp
 ### Android Open Source Project (AOSP)
 
 Download the following files from:
-[http://builds.96boards.org/releases/hikey/linaro/aosp/](http://builds.96boards.org/releases/hikey/linaro/aosp/)
+[http://builds.96boards.org/releases/hikey/linaro/aosp/15.06](http://builds.96boards.org/releases/hikey/linaro/aosp/15.06)
 - boot-fat.img.tar.xz
 - cache.img.tar.xz
 - system.img.tar.xz
@@ -348,7 +348,7 @@ For most users a board can be “recovered” from a software failure by reloadi
 **Preparation**
 
 Download the following files onto a Linux PC:
-[https://builds.96boards.org/releases/hikey/linaro/binaries/latest](https://builds.96boards.org/releases/hikey/linaro/binaries/latest)
+[https://builds.96boards.org/releases/hikey/linaro/binaries/15.06](https://builds.96boards.org/releases/hikey/linaro/binaries/15.06)
 - ptable-linux.img
 - fastboot1.img
 - fastboot2.img
@@ -599,7 +599,7 @@ The following instructions can then be used to build the kernel:
 Git clone the source code tree:
 ```
 $ git clone https://github.com/96boards/linux.git
-$ git checkout -b working-hikey 96boards-hikey-15.05
+$ git checkout -b working-hikey 96boards-hikey-15.06
 ```
 
 To build the kernel:
