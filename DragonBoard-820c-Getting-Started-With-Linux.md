@@ -47,6 +47,11 @@ So, assuming you are trying to use the latest build:
     gunzip linaro-stretch-developer-qcom-snapdragon-arm64-*.img.gz
     fastboot flash userdata linaro-stretch-developer-qcom-snapdragon-arm64-*.img
 
+You can also mount the rootfs image on an NFS partition; to do that and since the image above is an sparse image you will have to first unsparse it and then mount it.
+
+    simg2img linaro-stretch-developer-qcom-snapdragon-arm64-*.img rootfs.img
+    mount -f nfs rootfs.img mnt
+
 You can download the prebuilt boot image as well, from the same location. However note that the boot image is by default going to try to mount the file system on `rootfs` partition, like on DragonBoard 410c, so you need to update the boot image before flashing it, since we do not (yet) use the `rootfs` partition on DB820c:
 
     wget http://builds.96boards.org/snapshots/dragonboard820c/linaro/debian/latest/boot-linaro-stretch-qcom-snapdragon-arm64-*.img.gz
@@ -54,6 +59,9 @@ You can download the prebuilt boot image as well, from the same location. Howeve
     abootimg -u boot-linaro-stretch-qcom-snapdragon-arm64-*.img -c "cmdline=root=/dev/disk/by-partlabel/userdata rw rootwait console=tty0 console=ttyMSM0,115200n8"
     fastboot flash boot boot-linaro-stretch-qcom-snapdragon-arm64-*.img
 
+To update the kernel command line embedded in the .img to support an NFS mounted root partition the command could be as follows (for an nfs server in 192.168.1.4)
+
+        abootimg -u boot-linaro-stretch-qcom-snapdragon-arm64-*.img -c "cmdline=root=/dev/nfs rw nfsroot=192.168.1.4:/Exports/qcom/rootfs,v3,tcp rootwait console=tty0 console=ttyMSM0,115200n8"
 
 ## Graphical image (with GPU)
 
