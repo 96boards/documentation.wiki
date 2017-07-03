@@ -52,8 +52,8 @@ You can download the prebuilt boot image as well, from the same location. Howeve
     wget http://builds.96boards.org/snapshots/dragonboard820c/linaro/debian/latest/boot-linaro-stretch-qcom-snapdragon-arm64-*.img.gz
     gunzip boot-linaro-stretch-qcom-snapdragon-arm64-*.img.gz
     abootimg -u boot-linaro-stretch-qcom-snapdragon-arm64-*.img -c "cmdline=root=/dev/disk/by-partlabel/userdata rw rootwait console=tty0 console=ttyMSM0,115200n8"
+    fastboot flash boot boot-linaro-stretch-qcom-snapdragon-arm64-*.img
 
-You might need to replace `userdata` with `system`, of course.
 
 ## Graphical image (with GPU)
 
