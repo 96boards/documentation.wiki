@@ -65,20 +65,17 @@ To update the kernel command line embedded in the .img to support an NFS mounted
 
 ## Graphical image (with GPU)
 
-Support for the Adreno A5xx GPU found in the Snapdragon 820 SoC has started in mesa open source driver. The support is fairly new and experimental, and all the development for A5xx happens on the development/master branch of mesa. Mesa 17.0 was the first release with initial GPU support. However mesa 17.0 is not available in the stable and/or testing version of Debian (e.g. Jessie or Stretch) and it will only be available in the next version of Debian. 
-
-However mesa 17.0 is available in the `experimental` Debian repositories. As such, you want to experiment with Graphics on Debian, the recommended method is the following:
+Support for the Adreno A5xx GPU found in the Snapdragon 820 SoC has started in mesa open source driver. The support is fairly new and experimental, and all the development for A5xx happens on the development/master branch of mesa. Mesa 17.0 was the first release with initial GPU support. However mesa 17.0 is not available in the stable of Debian (e.g. Stretch) and it will only be available in the next version of Debian. However mesa 17.x is available in the development version of Debian (aka sid). As such, if you want to experiment with Graphics on Debian, the recommended method is the following:
 
 1. Start with the console/headless image from previous section
 1. Upgrade the Debian root file system to Debian `sid` to get the latest version of all components and install a desktop environment.
-1. Upgrade mesa from Debian `experimental`
 1. Install the GPU firmware
 
 Once your board is running with the Debian minimal/console image as per previous section, you can upgrade to Debian `sid`: edit the file `/etc/apt/sources.list` 
 
     $ cat /etc/apt/sources.list
     deb http://http.debian.net/debian/ sid main contrib non-free
-    deb http://http.debian.net/debian/ experimental main 
+    deb-src http://http.debian.net/debian/ sid main contrib non-free
 
 You can remove all previous content. Then run, as root:
 
@@ -89,9 +86,11 @@ You can remove all previous content. Then run, as root:
 
 Of course you need to make sure that Ethernet is working, as you will download everything from the main Debian archives. Once these commands finish, you are running Debian `sid` and you have installed the LxQt desktop environment (you can install any other desktop, but LxQt is the reference desktop used in all Linaro builds). 
 
-Now the you can install `mesa` from the `experimental` repositories:
+Before getting further, it might be a good idea to check the installed version of mesa:
 
-    apt install -t experimental `dpkg -l | grep mesa | cut -d' ' -f3`
+    dpkg -l libegl1-mesa
+
+And make sure that you are running 17.1 or above.
 
 Finally the last step is to install the GPU firmware files. These files are not distributed publicly by Qualcomm nor Linaro at this point (like the bootloaders). You need to acquire them, typically from whoever you received the board.. They need to be installed in `/lib/firmware/` folder on the board.
 
