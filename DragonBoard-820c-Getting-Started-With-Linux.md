@@ -50,7 +50,7 @@ So, assuming you are trying to use the latest build:
 You can also mount the rootfs image on an NFS partition; to do that and since the image above is an sparse image you will have to first unsparse it and then mount it.
 
     simg2img linaro-stretch-developer-qcom-snapdragon-arm64-*.img rootfs.img
-    mount -f nfs rootfs.img mnt
+    mount -t nfs rootfs.img mnt/
 
 You can download the prebuilt boot image as well, from the same location. However note that the boot image is by default going to try to mount the file system on `rootfs` partition, like on DragonBoard 410c, so you need to update the boot image before flashing it, since we do not (yet) use the `rootfs` partition on DB820c:
 
