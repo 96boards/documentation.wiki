@@ -21,13 +21,22 @@ After you set it to none, please power off/reboot and try booting linux kernel a
 
 # Onboard storage
 
-The onboard storage is partionned such as : 
+This board has a 32GB UFS drive and the drive is physically partitioned like this:
+
+    Disk /dev/sda: 6335488 sectors, 24.2 GiB
+    Disk /dev/sdb: 1024 sectors, 4.0 MiB
+    Disk /dev/sdc: 1024 sectors, 4.0 MiB
+    Disk /dev/sdd: 32768 sectors, 128.0 MiB
+    Disk /dev/sde: 1048576 sectors, 4.0 GiB
+    Disk /dev/sdf: 393216 sectors, 1.5 GiB
+
+For now there is no rescue tool which is provided, so it is not recommended to change the partition layout. The root file system can be installed in `userdata` or `system` based on how much space is needed. It is even possible to install a Debian image in `userdata` and an OpenEmbedded image in `system` partition.
+
+The main useful partitions for now are : 
 
 * `/dev/sda9` is `userdata` and is ~24GB
 * `/dev/sde18` is `system` and is ~3GB
 * `/dev/sde17` is `boot`
-
-For now there is no rescue tool which is provided, so it is not recommended to change the partition layout. The root file system can be installed in `userdata` or `system` based on how much space is needed. It is even possible to install a Debian image in `userdata` and an OpenEmbedded image in `system` partition.
 
 # Installing Debian
 
@@ -133,7 +142,9 @@ Additionally, you might want or need to compile the kernel modules:
 
     make -j4 modules KERNELRELEASE=`make kernelversion`-linaro-lt-qcom
 
-To boot the kernel image, you will need a fastboot compatible boot image, and you can refer to [[Dragonboard-Boot-Image]] for instructions to create such an image.
+To boot the kernel image, you will need a fastboot compatible boot image, and you can refer to [[Dragonboard-Boot-Image]] for instructions to create such an image. However, use the following cmdline instead of the one mentioned in the wiki:
+
+    export cmdline="root=/dev/sda9 rw rootwait console=ttyMSM0,115200n8"
 
 # Proprietary firmware
 
