@@ -57,7 +57,7 @@ make -C BaseTools
 . edksetup.sh
 
 export PACKAGES_PATH=$WORKSPACE/edk2:$WORKSPACE/edk2-platforms
-export ACTIVE_PLATFORM="`find $WORKSPACE -name SynquacerEvalBoard.dsc`"
+export ACTIVE_PLATFORM="`find $WORKSPACE -name LinaroBoard.dsc`"
 export GCC5_AARCH64_PREFIX=$HOME/Apps/gcc-linaro-5.4.1-2017.05-x86_64_aarch64-linux-gnu/bin/aarch64-linux-gnu-
 unset ARCH
 
