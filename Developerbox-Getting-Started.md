@@ -75,10 +75,8 @@ using JTAG programmer.
 To enable the serial flasher, turn the board off, set DSW2-7 to on, and
 turn the board on again.
 
+A "normal" firmware update includes the following:
 ~~~
-#  THIS COMMAND HAS THE CAPABILITY TO SOFT-BRICK YOUR BOARD
-flash write s-REMOVEmasterCAPS-cm3
-
 flash write s-mir-cm3
 # Send synquacer_eeprom_pcie0snoop_on_pcie1snoop_on.bin via XMODEM (minicom C-a s)
 flash write arm-tf
@@ -86,10 +84,20 @@ flash write arm-tf
 flash write uefi
 # Send BL33_AP_UEFI.fd
 
-# Clear the variable store
+# Clear the UEFI variable store
 flash rawwrite 400000 30000
+~~~
 
-# Unused at present (may be used for recovery OS later)
+Very occasionally it may be required to update the CM3 firmware. Be aware that THIS COMMAND HAS THE CAPABILITY TO SOFT-BRICK YOUR BOARD. Use it only when completely necessary.
+
+~~~
+flash write s-REMOVEmasterCAPS-cm3
+# Send new CM3 firmware via XMODEM
+~~~
+
+The following are legacy commands you may come across from time to time. Generally these are not requires on recent software images.
+
+~~~
 flash write linux
 flash write devtree
 flash write initramfs
