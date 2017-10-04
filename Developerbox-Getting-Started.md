@@ -11,7 +11,7 @@ have not been reported already ([open
 issues](https://bugs.96boards.org/buglist.cgi?bug_status=__open__)) and 
 that the problems described are specific to Developerbox.
 
-Bugs can be reported at: https://bugs.96boards.org/enter_bug.cgi
+Bugs can be reported at: https://bugs.96boards.org/enter_bug.cgi .
 
 # Platform firmware
 
