@@ -6,12 +6,14 @@ documentation and support until further notice.
 
 # Reporting problems
 
+This section applies only to participants in the Developerbox test programme.
+
 Before reporting any problems with Developerbox please ensure that they
 have not been reported already ([open
-issues](https://bugs.96boards.org/buglist.cgi?bug_status=__open__)) and 
+issues](https://bugs.linaro.org/buglist.cgi?bug_status=__open__&product=developerbox) and 
 that the problems described are specific to Developerbox.
 
-Bugs can be reported at: https://bugs.96boards.org/enter_bug.cgi .
+Bugs can be reported at: [bugs.linaro.org](https://bugs.linaro.org/enter_bug.cgi?product=developerbox).
 
 # Platform firmware
 
@@ -33,6 +35,7 @@ git clone https://github.com/ardbiesheuvel/X86EmulatorPkg
 ## Build ARM Trusted Firmware
 
 ~~~ sh
+cd $WORKSPACE/arm-trusted-firmware
 make \
 	CROSS_COMPILE=aarch64-linux-gnu- \
 	PLAT=ashbrook_5 \
@@ -49,6 +52,7 @@ tools/fip_create/fip_create \
 ## Build EDK2
 
 ~~~ sh
+cd $WORKSPACE/edk2
 make -C BaseTools
 . edksetup.sh
 
