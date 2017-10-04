@@ -1,0 +1,121 @@
+# Disclaimer
+
+The Developerbox is not yet commercially available and users have been
+allocated boards for testing purposes only. Please expect limited 
+documentation and support until further notice.
+
+# Reporting problems
+
+Before reporting any problems with Developerbox please ensure that they
+have not been reported already ([open
+issues](https://bugs.96boards.org/buglist.cgi?bug_status=__open__)) and 
+that the problems described are specific to Developerbox.
+
+Bugs can be reported at: https://bugs.96boards.org/enter_bug.cgi
+
+# Platform firmware
+
+These instructions assume you have created a working directory and
+stored its name in the environment variable, WORKSPACE.
+
+## Cloning the sources
+
+~~~ sh
+git clone https://git.linaro.org/uefi/arm-trusted-firmware.git -b synquacer
+git clone https://git.linaro.org/people/ard.biesheuvel/edk2.git -b x86emu
+git clone https://git.linaro.org/people/ard.biesheuvel/edk2-platforms.git -b linarobox
+git clone https://github.com/openssl/openssl  -b OpenSSL_1_1_0e
+git clone https://github.com/ardbiesheuvel/X86EmulatorPkg
+(cd CryptoPkg/Library/OpensslLib/; ln -s ../../../openssl .)
+(cd edk2-platforms; ln -s ../X86EmulatorPkg .)
+~~~
+
+## Build ARM Trusted Firmware
+
+~~~ sh
+make \
+	CROSS_COMPILE=aarch64-linux-gnu- \
+	PLAT=ashbrook_5 \
+	BL33_BASE=0x8200000 \
+	all fiptool
+tools/fip_create/fip_create \
+	--dump \
+	--tb-fw ./build/ashbrook_5/release/bl1.bin \
+	--soc-fw ./build/ashbrook_5/release/bl2.bin \
+	--scp-fw ./build/ashbrook_5/release/bl31.bin \
+	./fip_all_arm_tf.bin
+~~~
+
+## Build EDK2
+
+~~~ sh
+make -C BaseTools
+. edksetup.sh
+
+export PACKAGES_PATH=$WORKSPACE/edk2:$WORKSPACE/edk2-platforms
+export ACTIVE_PLATFORM="`find $WORKSPACE -name SynquacerEvalBoard.dsc`"
+export GCC5_AARCH64_PREFIX=$HOME/Apps/gcc-linaro-5.4.1-2017.05-x86_64_aarch64-linux-gnu/bin/aarch64-linux-gnu-
+unset ARCH
+
+build -p $ACTIVE_PLATFORM -b DEBUG -a AARCH64 -t GCC5 -n `nproc`
+~~~
+
+## Updating the platform firmware
+
+The platform firmware can be updated using a serial flasher accessed via
+LS-UART0 or by using a JTAG programmer. Take great care using the serial
+flasher. It is capable of (unbanked) self-update and, if used
+incorrectly, can render the system unbootable and recoverable only by
+using JTAG programmer.
+
+To enable the serial flasher, turn the board off, set DSW2-7 to on, and
+turn the board on again.
+
+~~~
+#  THIS COMMAND HAS THE CAPABILITY TO SOFT-BRICK YOUR BOARD
+flash write s-REMOVEmasterCAPS-cm3
+
+flash write s-mir-cm3
+# Send synquacer_eeprom_pcie0snoop_on_pcie1snoop_on.bin via XMODEM (minicom C-a s)
+flash write arm-tf
+# Send fip_all_arm_tf.bin
+flash write uefi
+# Send BL33_AP_UEFI.fd
+
+# Clear the variable store
+flash rawwrite 400000 30000
+
+# Unused at present (may be used for recovery OS later)
+flash write linux
+flash write devtree
+flash write initramfs
+~~~
+
+# DIMM slot layout
+
+The SynQuacer firmware will log boot information via LS-UART0 (115200
+8N1, no flow control). If the DIMM slot layout is incorrect the 
+following message will appear in the firmware log:
+
+~~~
+[SYSTEM] Starting read spd at sdram size
+[SYSTEM] slot DIMM1: 4096MB UDIMM non-ECC
+[SYSTEM] slot DIMM2: not detected
+[SYSTEM] slot DIMM3: not detected
+[SYSTEM] slot DIMM4: not detected
+[ERROR] read spd at sdram non support dimm slot layout!
+~~~
+
+The following DIMM slot layouts may be used:
+
+ * Single DIMM: DIMM2
+ * Dual DIMM: DIMM2 and DIMM4
+ * Quad DIMM: Use all slots
+
+# DIP switches
+
+As shipped the default DIP switch positions are:
+
+ * DSW1: All off
+ * DSW2: On (3, 4, 5, 6), Off (1, 2, 7, 8)
+ * DSW3: All off
