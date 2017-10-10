@@ -117,6 +117,8 @@ The minimal build assumes you have a PC case; note that strictly speaking the ca
  * Connect power supply to 24-pin ATX connector (ATX1).
  * Install RAM. Follow DIMM slot layout guide below.
 
+Note on pre-production boards the reset switch may cause the board to hang so connecting it is not recommended. See workaround below.
+
 ## DIMM slot layout
 
 The SynQuacer firmware will log boot information via LS-UART0 (115200
@@ -148,7 +150,11 @@ The CM3 SCP UART (used for low-level firmware upgrade) is availabled on the 96Bo
 2. Use 2mm female jumper cables to bring out just the UART signals from the LS connector.
 3. De-solder the male connector and replace with male 2x20 2mm header.
 
-## Workarounds
+## Workarounds for pre-production boards
+
+The rear USB3 sockets have D+/D- swapped preventing the sockets from working. This can be workarounded around with custom cabling (either by modding a broken out USB cable or by switching the D+/D- lines of a hub with a wired "uplink").
+
+The reset switch (and associate pin header) is connected to an advisory reset line rather than the power-on reset, making it unreliable. The power-on reset signal is available on pin 4 of the 96Boards low-speed connector. If you have a chassis reset switch it is recommended to use jumper wires to connect the switch across pin 2 (GND) and pin 4 (PWR_BTN_N) of the LS connector.
 
 # DIP switches
 
