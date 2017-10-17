@@ -40,6 +40,10 @@ The main useful partitions for now are :
 
 # Installing Debian
 
+## Debian Sid images
+
+As of build #93, the Linaro builds for Dragonboard 820c have been migrated from Debian Stretch to Debian Sid. 
+
 ## Console (no graphics) image
 
 Debian builds for the DB820c can be found here: http://builds.96boards.org/snapshots/dragonboard820c/linaro/debian/. They have for now has minimal features set (mostly console, UFS, 4 core running at the lowest speed). Features will be added in this builds stream. Note that kernel version might changes regularly and without notice until mid 2017.
@@ -52,56 +56,38 @@ To install the Debian root file system:
 
 So, assuming you are trying to use the latest build:
 
-    wget http://builds.96boards.org/snapshots/dragonboard820c/linaro/debian/latest/linaro-stretch-developer-qcom-snapdragon-arm64-*.img.gz
-    gunzip linaro-stretch-developer-qcom-snapdragon-arm64-*.img.gz
-    fastboot flash userdata linaro-stretch-developer-qcom-snapdragon-arm64-*.img
+    wget http://builds.96boards.org/snapshots/dragonboard820c/linaro/debian/latest/linaro-sid-developer-qcom-snapdragon-arm64-*.img.gz
+    gunzip linaro-sid-developer-qcom-snapdragon-arm64-*.img.gz
+    fastboot flash userdata linaro-sid-developer-qcom-snapdragon-arm64-*.img
 
 You can also mount the rootfs image on an NFS partition; to do that and since the image above is an sparse image you will have to first unsparse it and then mount it.
 
-    simg2img linaro-stretch-developer-qcom-snapdragon-arm64-*.img rootfs.img
+    simg2img linaro-sid-developer-qcom-snapdragon-arm64-*.img rootfs.img
     mount -t nfs rootfs.img mnt/
 
-You can download the prebuilt boot image as well, from the same location. However note that the boot image is by default going to try to mount the file system on `rootfs` partition, like on DragonBoard 410c, so you need to update the boot image before flashing it, since we do not (yet) use the `rootfs` partition on DB820c:
+You can download the prebuilt boot image as well, from the same location.
 
-    wget http://builds.96boards.org/snapshots/dragonboard820c/linaro/debian/latest/boot-linaro-stretch-qcom-snapdragon-arm64-*.img.gz
-    gunzip boot-linaro-stretch-qcom-snapdragon-arm64-*.img.gz
-    abootimg -u boot-linaro-stretch-qcom-snapdragon-arm64-*.img -c "cmdline=root=/dev/disk/by-partlabel/userdata rw rootwait console=tty0 console=ttyMSM0,115200n8"
-    fastboot flash boot boot-linaro-stretch-qcom-snapdragon-arm64-*.img
+    wget http://builds.96boards.org/snapshots/dragonboard820c/linaro/debian/latest/boot-linaro-sid-qcom-snapdragon-arm64-*.img.gz
+    gunzip boot-linaro-sid-qcom-snapdragon-arm64-*.img.gz
+    fastboot flash boot boot-linaro-sid-qcom-snapdragon-arm64-*.img
 
 To update the kernel command line embedded in the .img to support an NFS mounted root partition the command could be as follows (for an nfs server in 192.168.1.4)
 
-        abootimg -u boot-linaro-stretch-qcom-snapdragon-arm64-*.img -c "cmdline=root=/dev/nfs rw nfsroot=192.168.1.4:/Exports/qcom/rootfs,v3,tcp rootwait console=tty0 console=ttyMSM0,115200n8"
+        abootimg -u boot-linaro-sid-qcom-snapdragon-arm64-*.img -c "cmdline=root=/dev/nfs rw nfsroot=192.168.1.4:/Exports/qcom/rootfs,v3,tcp rootwait console=tty0 console=ttyMSM0,115200n8"
 
 ## Graphical image (with GPU)
 
-Support for the Adreno A5xx GPU found in the Snapdragon 820 SoC has started in mesa open source driver. The support is fairly new and experimental, and all the development for A5xx happens on the development/master branch of mesa. Mesa 17.0 was the first release with initial GPU support. However mesa 17.0 is not available in the stable of Debian (e.g. Stretch) and it will only be available in the next version of Debian. However mesa 17.x is available in the development version of Debian (aka sid). As such, if you want to experiment with Graphics on Debian, the recommended method is the following:
+Instead of using the ``developer`` image as per the previous section, you can use the ``desktop`` image, e.g. 
 
-1. Start with the console/headless image from previous section
-1. Upgrade the Debian root file system to Debian `sid` to get the latest version of all components and install a desktop environment.
-1. Install the GPU firmware
+    wget http://builds.96boards.org/snapshots/dragonboard820c/linaro/debian/latest/linaro-sid-alid-qcom-snapdragon-arm64-*.img.gz
+    gunzip linaro-sid-alip-qcom-snapdragon-arm64-*.img.gz
+    fastboot flash userdata linaro-sid-alip-qcom-snapdragon-arm64-*.img
 
-Once your board is running with the Debian minimal/console image as per previous section, you can upgrade to Debian `sid`: edit the file `/etc/apt/sources.list` 
+You can use the same boot image as mentioned in the previous section.
 
-    $ cat /etc/apt/sources.list
-    deb http://http.debian.net/debian/ sid main contrib non-free
-    deb-src http://http.debian.net/debian/ sid main contrib non-free
+The GPU firmware are not released publicly yet by Qualcomm, and as such they are not included in the images from Linaro. The first time you boot and start a graphical environment (X11, Weston, ...) it will end up using Mesa software rendering. 
 
-You can remove all previous content. Then run, as root:
-
-    apt update
-    apt dist-upgrade
-    apt install lxqt
-    apt install chromium gstreamer1.0-plugins-bad gstreamer1.0-libav
-
-Of course you need to make sure that Ethernet is working, as you will download everything from the main Debian archives. Once these commands finish, you are running Debian `sid` and you have installed the LxQt desktop environment (you can install any other desktop, but LxQt is the reference desktop used in all Linaro builds). 
-
-Before getting further, it might be a good idea to check the installed version of mesa:
-
-    dpkg -l libegl1-mesa
-
-And make sure that you are running 17.1 or above.
-
-Finally the last step is to install the GPU firmware files. These files are not distributed publicly by Qualcomm nor Linaro at this point (like the bootloaders). You need to acquire them, typically from whoever you received the board.. They need to be installed in `/lib/firmware/` folder on the board.
+The last step is to install the GPU firmware files. You need to acquire them, typically from whoever you received the board.. They need to be installed in `/lib/firmware/` folder on the board.
 
 If all steps went fine, you should now have a Debian desktop with working GPU. You can start X manually and run graphical applications:
 
