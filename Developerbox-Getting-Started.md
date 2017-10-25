@@ -283,3 +283,11 @@ As shipped the default DIP switch positions are:
  * DSW1: All off
  * DSW2: On (3, 4, 5, 6), Off (1, 2, 7, 8)
  * DSW3: All off
+
+# Hints and tips
+
+## UEFI
+
+ * If the UEFI menus do not show correctly on the serial port try using
+   `screen` or `picocom` instead of minicom and ensure the terminal
+   emulator window is at least 100x33 characters
