@@ -22,13 +22,14 @@ stored its name in the environment variable, WORKSPACE.
 
 ## Cloning the sources
 
-~~~ sh
+~~~
 git clone https://git.linaro.org/uefi/arm-trusted-firmware.git -b synquacer
-git clone https://git.linaro.org/people/ard.biesheuvel/edk2.git -b x86emu
-git clone https://git.linaro.org/people/ard.biesheuvel/edk2-platforms.git -b linarobox
-git clone https://github.com/openssl/openssl  -b OpenSSL_1_1_0e
+git clone https://github.com/ardbiesheuvel/edk2.git -b x86emu
 git clone https://github.com/ardbiesheuvel/X86EmulatorPkg
-(cd CryptoPkg/Library/OpensslLib/; ln -s ../../../openssl .)
+git clone git://git.linaro.org/uefi/edk2-platforms.git -b developer-box
+git clone git://git.linaro.org/uefi/edk2-non-osi.git -b developer-box
+git clone https://github.com/openssl/openssl  -b OpenSSL_1_1_0e
+(cd edk2/CryptoPkg/Library/OpensslLib/; ln -s ../../../../openssl .)
 (cd edk2-platforms; ln -s ../X86EmulatorPkg .)
 ~~~
 
@@ -52,55 +53,174 @@ tools/fip_create/fip_create \
 ## Build EDK2
 
 ~~~ sh
-cd $WORKSPACE/edk2
-make -C BaseTools
-. edksetup.sh
-
-export PACKAGES_PATH=$WORKSPACE/edk2:$WORKSPACE/edk2-platforms
-export ACTIVE_PLATFORM="`find $WORKSPACE -name LinaroBoard.dsc`"
-export GCC5_AARCH64_PREFIX=$HOME/Apps/gcc-linaro-5.4.1-2017.05-x86_64_aarch64-linux-gnu/bin/aarch64-linux-gnu-
+export PACKAGES_PATH=$WORKSPACE/edk2:$WORKSPACE/edk2-platforms:$WORKSPACE/edk2-non-osi
+export ACTIVE_PLATFORM="`find $WORKSPACE -name DeveloperBox.dsc`"
+export GCC5_AARCH64_PREFIX=aarch64-linux-gnu-
 unset ARCH
 
-build -p $ACTIVE_PLATFORM -b DEBUG -a AARCH64 -t GCC5 -n `nproc`
+. edk2/edksetup.sh
+make -C edk2/BaseTools
+
+build -p $ACTIVE_PLATFORM -b RELEASE -a AARCH64 -t GCC5 -n `nproc` -D DO_X86EMU=TRUE
 ~~~
+
+The firmware image, which comprises the option ROM, ARM trusted firmware
+and EDK2 itself, can be found at `Build/DeveloperBox/RELEASE_GCC5/FV/SPI_NOR_IMAGE.fd`.
+
+Note #1: *`-t GCC5` can be loosely translated as "enable
+         link-time-optimization"; any version of gcc >= 5 will
+	 support this feature and may be used to build EDK2*.  
+	 
+Note #2: *'Replace `-b RELEASE` with `-b DEBUG` to build a debug 
+         version of the firmware*.
 
 ## Updating the platform firmware
 
-The platform firmware can be updated using a serial flasher accessed via
-LS-UART0 or by using a JTAG programmer. Take great care using the serial
-flasher. It is capable of (unbanked) self-update and, if used
-incorrectly, can render the system unbootable and recoverable only by
-using JTAG programmer.
+The platform firmware can be updated in three different ways:
 
-To enable the serial flasher, turn the board off, set DSW2-7 to on, and
-turn the board on again.
+1. From within UEFI itself (a.k.a. capsule update). This is the
+   recommended way for most users.
+2. Booting a serial flasher utility from NOR FLASH. This requires
+   access to LS-UART0 using a suitable 1.8v TTL serial adapter.
+   Take great care using the serial flasher;. it is capable of
+   (unbanked) self-update and, if used incorrectly, can render
+   the system unbootable and recoverable only by using JTAG
+   programmer.
+3. Loading a serial flash utility into SRAM using JTAG.
 
-A "normal" firmware update includes the following:
+### Update via UEFI
+
+TBD
+
+### Update using serial flasher
+
+The serial flasher can be enabled in two ways.
+
+1. Turn the board off, set DSW2-7 to on and turn the board
+   on again. The flasher program will be started automatically;
+   don't forget to turn the switch off again after flashing.
+2. Send a keypress to LS-UART0 shortly after turning on the
+   power to the board and enter `update firmware` at the
+   resulting command prompt. In some systems the timeout to
+   enter the initial keypress is *very* short meaning it is best to 
+   send repeated keypresses commencing before you turn the board on
+   (a.k.a. keyboard auto-repeat).
+
+When the serial flasher is running correctly is will show the following
+boot messages:
+
 ~~~
-flash write s-mir-cm3
-# Send synquacer_eeprom_pcie0snoop_on_pcie1snoop_on.bin via XMODEM (minicom C-a s)
-flash write arm-tf
-# Send fip_all_arm_tf.bin
-flash write uefi
-# Send BL33_AP_UEFI.fd
+/*------------------------------------------*/
+/*  SC2A11 "SynQuacer" series Flash writer  */
+/*------------------------------------------*/
 
-# Clear the UEFI variable store
-flash rawwrite 400000 30000
+Command Input >
 ~~~
 
-Very occasionally it may be required to update the CM3 firmware. Be aware that THIS COMMAND HAS THE CAPABILITY TO SOFT-BRICK YOUR BOARD. Use it only when completely necessary.
+Once the flasher tool is running we are ready flash the UEFI image:
 
 ~~~
-flash write s-REMOVEmasterCAPS-cm3
+flash rawwrite 80000 380000
+# Send SPI_NOR_IMAGE.fd via XMODEM (Control-A S in minicom)
+~~~
+
+For major upgrades (or disaster recovery) it may be necessary to wipe
+the varstore too. To update the UEFI image *and* wipe the varstore, try:
+
+~~~
+flash rawwrite 80000 3b0000
+# Send SPI_NOR_IMAGE.fd via XMODEM (Control-A S in minicom)
+~~~
+
+### Update using JTAG
+
+TBD
+
+# Low-level (CM3) firmware
+
+Very occasionally it may be required to update the low-level board
+firmware (a.k.a. CM3 firmware). 
+
+Be aware that THIS COMMAND HAS THE CAPABILITY TO SOFT-BRICK YOUR
+BOARD. In particular the implementation of the XMODEM protocol is
+easily confused by extra keystrokes and runs *after* the FLASH has
+been erased. For example sending *Control-A Control-S* rather than
+*Control-A S* from minicom risks soft-bricking the board.
+
+Update the low-level firmware only when strictly necessary, and
+always "practice" by updating EDK2 using the serial flasher.
+
+~~~
+flash write p-REMOVEmasterCAPS-cm3
 # Send new CM3 firmware via XMODEM
 ~~~
 
-The following are legacy commands you may come across from time to time. Generally these are not required on recent software images.
+The currently recommended firmware is: `ramfw_20171012.bin` (sha1sum:
+`75248b644a5edd8fe9b3102b9bd2e7b220a3fa30`).
+
+## Example session log
+
+Full log of a low-level firmware upgrade is shown below. The serial
+flasher was entered using the keystroke method:
 
 ~~~
-flash write linux
-flash write devtree
-flash write initramfs
+[SYSTEM] Entered SynQuacer Firme
+[SYSTEM] chip version 2.
+[SYSTEM] Firmware mode Master
+[SYSTEM] Platform: Socionext ARM Server
+[SYSTEM] Configuration: 5
+[SYSTEM] v1.15.1
+[SYSTEM] Build: 09/22/17 19:42:53
+[SYSTEM] git revision f4de521
+[SYSTEM] Initializing power domain 
+[PowerDomain] Socionext-PPU initialize .
+[PowerDomain] Socionext-PPU initialize end .
+[PowerDomain] PowerDomain All-ON start.
+[PowerDomain] PowerDomain All-ON finished .
+[SYSTEM] Finished initializing power domain 
+[SYSTEM] Initializing NIC SECURE
+[SYSTEM] Finished initializing NIC SECURE
+[SYSTEM] Starting irq enabele 
+[SYSTEM] Finished starting irq enabele 
+[SYSTEM] Initializing maintenance network 
+[COMLIB] Initializing NETSEC hardware 
+[COMLIB] NETSEC found. Hardware version: 00050041
+[COMLIB] Finished initializing NETSEC hardware 
+[COMLIB] Microcode version: 100005D5
+[COMLIB] Initializing external Ethernet PHY device 
+[COMLIB] Finished initializing external Ethernet PHY device 
+[SYSTEM] Finished initializing maintenance network 
+To enter debug mode, please press any key.
+
+/*------------------------------------------*/
+/* uart input mode (state : P_IDLE)         */
+/*------------------------------------------*/
+
+Command Input >update firmware
+update firmware 
+
+/*------------------------------------------*/                                 
+/*  SC2A11 "SynQuacer" series Flash writer  */                                 
+/*------------------------------------------*/                                 
+                                                                               
+Command Input >flash write p-master-cm3                                        
+Command'flash'Start...                                                         
+HsspiSoftwareReset()...RDSR=40                                                 
+[INFO] ManufacturerID=C2 DeviceID=25 RDSR=00                                   
+[INFO] DeviceName=MX66U1G45G (256bytes per programmable page)                  
+Showing status registers. RDSR = 0x00000040, Enter 4-byte mode                 
+HsspiSectorErase. Please wait...                                               
+ End.SectorErase(7/7)...                                                       
+Writing data at offset 0x00000000, max_size 0x00080000
+Waiting to receive the data in XMODEM protocol (128bytes check-sum)...         
+
+>>>>> Send firmware via XMODEM when non-ASCII characters appear <<<<<
+
+[SUCCESS] 0x0001ec80 bytes written
+Exit 4-byte mode
+Showing status registers. RDSR = 0x00000042, Return Val = '0'
+Command'flash'End...
+Command Input >
 ~~~
 
 # Hardware setup
