@@ -15,6 +15,33 @@ that the problems described are specific to Developerbox.
 
 Bugs can be reported at: [bugs.linaro.org](https://bugs.linaro.org/enter_bug.cgi?product=developerbox).
 
+# Table of contents
+
+   * [Platform firmware](#platform-firmware)
+      * [Cloning the sources](#cloning-the-sources)
+      * [Build ARM Trusted Firmware](#build-arm-trusted-firmware)
+      * [Build EDK2](#build-edk2)
+      * [Updating the platform firmware](#updating-the-platform-firmware)
+         * [Update via UEFI](#update-via-uefi)
+         * [Update using serial flasher](#update-using-serial-flasher)
+         * [Update using JTAG](#update-using-jtag)
+   * [Low-level (CM3) firmware](#low-level-cm3-firmware)
+      * [Example session log](#example-session-log)
+   * [Hardware setup](#hardware-setup)
+      * [Minimal build](#minimal-build)
+      * [DIMM slot layout](#dimm-slot-layout)
+      * [UART for main system and CM3 SCP](#uart-for-main-system-and-cm3-scp)
+      * [Workarounds for pre-production boards](#workarounds-for-pre-production-boards)
+   * [DIP switches](#dip-switches)
+   * [Hints and tips](#hints-and-tips)
+      * [UEFI](#uefi)
+
+<!--
+Created by [gh-md-toc](https://github.com/ekalinin/github-markdown-toc)
+
+To update (from vim) try  :.!../github-markdown-toc/gh-md-toc %
+-->
+
 # Platform firmware
 
 These instructions assume you have created a working directory and
