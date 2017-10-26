@@ -35,6 +35,7 @@ Bugs can be reported at: [bugs.linaro.org](https://bugs.linaro.org/enter_bug.cgi
    * [DIP switches](#dip-switches)
    * [Hints and tips](#hints-and-tips)
       * [UEFI](#uefi)
+      * [Debian](#debian)
 
 <!--
 Created by [gh-md-toc](https://github.com/ekalinin/github-markdown-toc)
@@ -318,3 +319,8 @@ As shipped the default DIP switch positions are:
  * If the UEFI menus do not show correctly on the serial port try using
    `screen` or `picocom` instead of minicom and ensure the terminal
    emulator window is at least 100x33 characters
+
+## Debian
+
+ * If you have a couple of x86_64 binaries that you just cannot do without (the [hikey960 recovery tools](https://github.com/96boards-hikey/tools-images-hikey960) for example) then you may be able to run them using QEMU user-mode emulator. See https://wiki.debian.org/QemuUserEmulation for more details; the instructions are known to work on Developbox, just replace armhf with x86_66.
+ * Developerbox can natively run AArch32 binaries but will need a suitable C library: `dpkg --add-architecture armhf && apt update && apt install libc6:armhf`.
