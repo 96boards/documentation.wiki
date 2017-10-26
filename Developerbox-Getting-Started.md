@@ -22,7 +22,7 @@ Bugs can be reported at: [bugs.linaro.org](https://bugs.linaro.org/enter_bug.cgi
       * [Build ARM Trusted Firmware](#build-arm-trusted-firmware)
       * [Build EDK2](#build-edk2)
       * [Updating the platform firmware](#updating-the-platform-firmware)
-         * [Update via UEFI](#update-via-uefi)
+         * [Capsule update via UEFI](#capsule-update-via-uefi)
          * [Update using serial flasher](#update-using-serial-flasher)
          * [Update using JTAG](#update-using-jtag)
    * [Low-level (CM3) firmware](#low-level-cm3-firmware)
@@ -75,7 +75,7 @@ tools/fip_create/fip_create \
 	--tb-fw ./build/ashbrook_5/release/bl1.bin \
 	--soc-fw ./build/ashbrook_5/release/bl2.bin \
 	--scp-fw ./build/ashbrook_5/release/bl31.bin \
-	./fip_all_arm_tf.bin
+	../edk2-non-osi/Platform/Socionext/DeveloperBox/fip_all_arm_tf.bin
 ~~~
 
 ## Build EDK2
@@ -93,7 +93,7 @@ build -p $ACTIVE_PLATFORM -b RELEASE -a AARCH64 -t GCC5 -n `nproc` -D DO_X86EMU=
 ~~~
 
 The firmware image, which comprises the option ROM, ARM trusted firmware
-and EDK2 itself, can be found at `Build/DeveloperBox/RELEASE_GCC5/FV/SPI_NOR_IMAGE.fd`.
+and EDK2 itself, can be found `Build/DeveloperBox/RELEASE_GCC5/FV/`. Use `SYNQUACERFIRMWAREUPDATECAPSULEFMPPKCS7.Cap` for UEFI capsule update and `SPI_NOR_IMAGE.fd` for the serial flasher.
 
 Note #1: *`-t GCC5` can be loosely translated as "enable
          link-time-optimization"; any version of gcc >= 5 will
@@ -116,9 +116,18 @@ The platform firmware can be updated in three different ways:
    programmer.
 3. Loading a serial flash utility into SRAM using JTAG.
 
-### Update via UEFI
+### Capsule update via UEFI
 
-TBD
+As root:
+
+~~~
+# (temporary - you might have to update fwupaa64.efi until the latest version starts to land in install images)
+apt install fwupdate
+fwupdate \
+        --apply 50b94ce5-8b63-4849-8af4-ea479356f0e3
+        /path/to/SYNQUACERFIRMWAREUPDATECAPSULEFMPPKCS7.Cap
+reboot
+~~~
 
 ### Update using serial flasher
 
