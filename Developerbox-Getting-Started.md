@@ -328,6 +328,9 @@ As shipped the default DIP switch positions are:
  * If the UEFI menus do not show correctly on the serial port try using
    `screen` or `picocom` instead of minicom and ensure the terminal
    emulator window is at least 100x33 characters
+ * The default boot timeout is quite long. It can be shortened by setting the appropriate EFI variable, just modify the fifth byte from \x05 to any hex number (in seconds):
+
+   `printf '\x07\x00\x00\x00\x05\x00' /sys/firmware/efi/efivars/Timeout-8be4df61-93ca-11d2-aa0d-00e098032b8c`
 
 ## Debian
 
