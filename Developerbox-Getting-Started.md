@@ -65,7 +65,7 @@ git clone https://github.com/openssl/openssl  -b OpenSSL_1_1_0e
 
 ~~~ sh
 cd $WORKSPACE/arm-trusted-firmware
-make \
+make -j `nproc` \
 	CROSS_COMPILE=aarch64-linux-gnu- \
 	PLAT=ashbrook_5 \
 	BL33_BASE=0x8200000 \
