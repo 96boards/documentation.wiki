@@ -322,5 +322,5 @@ As shipped the default DIP switch positions are:
 
 ## Debian
 
- * If you have a couple of x86_64 binaries that you just cannot do without (the [hikey960 recovery tools](https://github.com/96boards-hikey/tools-images-hikey960) for example) then you may be able to run them using QEMU user-mode emulator. See https://wiki.debian.org/QemuUserEmulation for more details; the instructions are known to work on Developbox, just replace armhf with x86_66.
+ * If you have a couple of x86_64 binaries that you just cannot do without (the [hikey960 recovery tools](https://github.com/96boards-hikey/tools-images-hikey960) for example) then you may be able to run them using QEMU user-mode emulator. See https://wiki.debian.org/QemuUserEmulation for more details; the instructions are known to work on Developerbox, just replace armhf with x86_66.
  * Developerbox can natively run AArch32 binaries but will need a suitable C library: `dpkg --add-architecture armhf && apt update && apt install libc6:armhf`.
