@@ -46,7 +46,15 @@ To update (from vim) try  :.!../github-markdown-toc/gh-md-toc %
 # Platform firmware
 
 These instructions assume you have created a working directory and
-stored its name in the environment variable, WORKSPACE.
+stored its name in the environment variable, WORKSPACE. In addition to
+testing on an x86 PC, these instructions are known to work, without
+modification, on a Developerbox running Debian Stretch.
+
+In addition to the "normal" build tools you will also need a few specialist tools:
+
+~~~
+sudo apt install acpica-tools device-tree-compiler uuid-dev
+~~~
 
 ## Cloning the sources
 
