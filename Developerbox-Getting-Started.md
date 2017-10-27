@@ -287,11 +287,11 @@ To load the serial flasher:
 cat > sc2a11.cfg <<EOF
 ###########################################
 set _CHIPNAME sc2a11
-set _TARGETNAME $_CHIPNAME.m3
+set _TARGETNAME \$_CHIPNAME.m3
 adapter_khz 1000
 
 if { [info exists ENDIAN] } {
-   set _ENDIAN $ENDIAN
+   set _ENDIAN \$ENDIAN
 } else {
    set _ENDIAN little
 }
@@ -300,7 +300,7 @@ set _M3_JTAG_TAPID 0x6ba00477
 
 jtag newtap auto0 tap -irlen 4 -expected-id 0x6ba00477
 
-target create $_TARGETNAME cortex_m -endian $_ENDIAN -chain-position auto0.tap
+target create \$_TARGETNAME cortex_m -endian \$_ENDIAN -chain-position auto0.tap
 EOF
 openocd \
         -f interface/ftdi/dp_busblaster.cfg \
