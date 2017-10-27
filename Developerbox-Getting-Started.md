@@ -108,7 +108,7 @@ Note #1: *`-t GCC5` can be loosely translated as "enable
          link-time-optimization"; any version of gcc >= 5 will
 	 support this feature and may be used to build EDK2*.  
 	 
-Note #2: *'Replace `-b RELEASE` with `-b DEBUG` to build a debug 
+Note #2: *Replace `-b RELEASE` with `-b DEBUG` to build a debug 
          version of the firmware*.
 
 ## Updating the platform firmware
