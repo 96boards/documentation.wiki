@@ -133,7 +133,7 @@ As root:
 apt install fwupdate
 fwupdate \
         --apply 50b94ce5-8b63-4849-8af4-ea479356f0e3
-        /path/to/SYNQUACERFIRMWAREUPDATECAPSULEFMPPKCS7.Cap
+        Build/DeveloperBox/RELEASE_GCC5/FV/SYNQUACERFIRMWAREUPDATECAPSULEFMPPKCS7.Cap
 reboot
 ~~~
 
@@ -165,7 +165,7 @@ Command Input >
 Once the flasher tool is running we are ready flash the UEFI image:
 
 ~~~
-flash rawwrite 80000 380000
+flash rawwrite 180000 280000
 # Send SPI_NOR_IMAGE.fd via XMODEM (Control-A S in minicom)
 ~~~
 
@@ -173,7 +173,7 @@ For major upgrades (or disaster recovery) it may be necessary to wipe
 the varstore too. To update the UEFI image *and* wipe the varstore, try:
 
 ~~~
-flash rawwrite 80000 3b0000
+flash rawwrite 180000 2b0000
 # Send SPI_NOR_IMAGE.fd via XMODEM (Control-A S in minicom)
 ~~~
 
@@ -192,10 +192,14 @@ easily confused by extra keystrokes and runs *after* the FLASH has
 been erased. For example sending *Control-A Control-S* rather than
 *Control-A S* from minicom risks soft-bricking the board.
 
-Update the low-level firmware only when strictly necessary, and
-always "practice" by updating EDK2 using the serial flasher.
+Update the low-level firmware only when strictly necessary, and it
+is recommended to always "practice" by updating the option ROM whether
+or not it requires contains any changes!
 
 ~~~
+flash write p-mir-cm3
+# Send new option ROM via XMODEM
+# edk2-non-osi/Platform/Socionext/DeveloperBox/synquacer_eeprom_pcie0snoop_on_pcie1snoop_on.bin
 flash write p-REMOVEmasterCAPS-cm3
 # Send new CM3 firmware via XMODEM
 ~~~
