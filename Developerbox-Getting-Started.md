@@ -198,7 +198,7 @@ is recommended to always "practice" by updating the option ROM whether
 or not it requires contains any changes!
 
 ~~~
-flash write p-mir-cm3
+flash write s-mir-cm3
 # Send new option ROM via XMODEM
 # edk2-non-osi/Platform/Socionext/DeveloperBox/synquacer_eeprom_pcie0snoop_on_pcie1snoop_on.bin
 flash write p-REMOVEmasterCAPS-cm3
@@ -340,14 +340,14 @@ As shipped the default DIP switch positions are:
 
  * If the UEFI menus do not show correctly on the serial port try using
    `screen` or `picocom` instead of minicom and ensure the terminal
-   emulator window is at least 100x33 characters
+   emulator window is at least 80x25 characters
  * The default boot timeout is quite long. It can be shortened by setting the appropriate EFI variable, just modify the fifth byte from \x05 to any hex number (in seconds):
 
    `printf '\x07\x00\x00\x00\x05\x00' /sys/firmware/efi/efivars/Timeout-8be4df61-93ca-11d2-aa0d-00e098032b8c`
 
 ## Debian
 
- * If you have a couple of x86_64 binaries that you just cannot do without (the [hikey960 recovery tools](https://github.com/96boards-hikey/tools-images-hikey960) for example) then you may be able to run them using QEMU user-mode emulator. See https://wiki.debian.org/QemuUserEmulation for more details; the instructions are known to work on Developerbox, just replace armhf with x86_66.
+ * If you have a couple of x86_64 binaries that you just cannot do without (the [hikey960 recovery tools](https://github.com/96boards-hikey/tools-images-hikey960) for example) then you may be able to run them using QEMU user-mode emulator. See https://wiki.debian.org/QemuUserEmulation for more details; the instructions are known to work on Developerbox, just replace armhf with x86_64.
  * Developerbox can natively run AArch32 binaries but will need a suitable C library:
 
    `dpkg --add-architecture armhf && apt update && apt install libc6:armhf`.
