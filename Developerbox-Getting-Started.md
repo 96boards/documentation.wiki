@@ -24,9 +24,10 @@ Bugs can be reported at: [bugs.linaro.org](https://bugs.linaro.org/enter_bug.cgi
       * [Updating the platform firmware](#updating-the-platform-firmware)
          * [Capsule update via UEFI](#capsule-update-via-uefi)
          * [Update using serial flasher](#update-using-serial-flasher)
-         * [Update using JTAG](#update-using-jtag)
    * [Low-level (CM3) firmware](#low-level-cm3-firmware)
-      * [Example session log](#example-session-log)
+      * [Update using serial flasher](#update-using-serial-flasher)
+         * [Example session log](#example-session-log)
+      * [JTAG recovery](#jtag-recovery)
    * [Hardware setup](#hardware-setup)
       * [Minimal build](#minimal-build)
       * [DIMM slot layout](#dimm-slot-layout)
@@ -113,7 +114,7 @@ Note #2: *Replace `-b RELEASE` with `-b DEBUG` to build a debug
 
 ## Updating the platform firmware
 
-The platform firmware can be updated in three different ways:
+The platform firmware can be updated in two different ways:
 
 1. From within UEFI itself (a.k.a. capsule update). This is the
    recommended way for most users.
@@ -123,7 +124,6 @@ The platform firmware can be updated in three different ways:
    (unbanked) self-update and, if used incorrectly, can render
    the system unbootable and recoverable only by using JTAG
    programmer.
-3. Loading a serial flash utility into SRAM using JTAG.
 
 ### Capsule update via UEFI
 
@@ -178,20 +178,20 @@ flash rawwrite 180000 2b0000
 # Send SPI_NOR_IMAGE.fd via XMODEM (Control-A S in minicom)
 ~~~
 
-### Update using JTAG
-
-TBD
-
 # Low-level (CM3) firmware
 
 Very occasionally it may be required to update the low-level board
 firmware (a.k.a. CM3 firmware). 
 
+## Update using serial flasher
+
 Be aware that THIS COMMAND HAS THE CAPABILITY TO SOFT-BRICK YOUR
 BOARD. In particular the implementation of the XMODEM protocol is
 easily confused by extra keystrokes and runs *after* the FLASH has
 been erased. For example sending *Control-A Control-S* rather than
-*Control-A S* from minicom risks soft-bricking the board.
+*Control-A S* from minicom risks soft-bricking the board. It is
+possible to recovery a soft-bricked board using a JTAG programmer
+(see below).
 
 Update the low-level firmware only when strictly necessary, and it
 is recommended to always "practice" by updating the option ROM whether
@@ -208,7 +208,7 @@ flash write p-REMOVEmasterCAPS-cm3
 The currently recommended firmware is: `ramfw_20171012.bin` (sha1sum:
 `75248b644a5edd8fe9b3102b9bd2e7b220a3fa30`).
 
-## Example session log
+### Example session log
 
 Full log of a low-level firmware upgrade is shown below. The serial
 flasher was entered using the keystroke method:
@@ -271,6 +271,55 @@ Exit 4-byte mode
 Showing status registers. RDSR = 0x00000042, Return Val = '0'
 Command'flash'End...
 Command Input >
+~~~
+
+## JTAG recovery
+
+The JTAG recovery process allows the serial flasher to be run from SRAM, thus allowing the NOR to be updated.
+
+These instructions assumed you have a [Bus Blaster](https://www.seeedstudio.com/Bus-Blaster-v3-p-1415.html) running using the stock firmware. In the instructions below, replace `interface/ftdi/dp_busblaster.cfg` with whatever is appropriate for your programmer.
+
+Note: *If you have purchased a Bus Blaster device to perform the recovery, be aware that these devices ship without the CPLD programmed. You must update the CPLD before attempting recovery.*
+
+To load the serial flasher:
+
+~~~
+cat > sc2a11.cfg <<EOF
+###########################################
+set _CHIPNAME sc2a11
+set _TARGETNAME $_CHIPNAME.m3
+adapter_khz 1000
+
+if { [info exists ENDIAN] } {
+   set _ENDIAN $ENDIAN
+} else {
+   set _ENDIAN little
+}
+
+set _M3_JTAG_TAPID 0x6ba00477
+
+jtag newtap auto0 tap -irlen 4 -expected-id 0x6ba00477
+
+target create $_TARGETNAME cortex_m -endian $_ENDIAN -chain-position auto0.tap
+EOF
+openocd \
+        -f interface/ftdi/dp_busblaster.cfg \
+        -f sc2a11.cfg \
+        -c "reset halt" \
+        -c "mwb 0x44100000 3" \
+        -c "load_image flash-writer-maverick-evb-4bytemode.axf-cd59a5d" \
+        -c "resume 0x800051" \
+        -c "quit"
+~~~
+
+At this point the SC2A11 Flash writer should be running on the CM3 console and NOR can be updated:
+
+~~~
+flash write s-mir-cm3
+# Send new option ROM via XMODEM
+# edk2-non-osi/Platform/Socionext/DeveloperBox/synquacer_eeprom_pcie0snoop_on_pcie1snoop_on.bin
+flash write p-REMOVEmasterCAPS-cm3
+# Send new CM3 firmware via XMODEM
 ~~~
 
 # Hardware setup
