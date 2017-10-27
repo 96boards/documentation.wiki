@@ -318,7 +318,7 @@ At this point the SC2A11 Flash writer should be running on the CM3 console and N
 flash write s-mir-cm3
 # Send new option ROM via XMODEM
 # edk2-non-osi/Platform/Socionext/DeveloperBox/synquacer_eeprom_pcie0snoop_on_pcie1snoop_on.bin
-flash write p-REMOVEmasterCAPS-cm3
+flash write p-master-cm3
 # Send new CM3 firmware via XMODEM
 ~~~
 
