@@ -133,7 +133,7 @@ As root:
 # (temporary - you might have to update fwupaa64.efi until the latest version starts to land in install images)
 apt install fwupdate
 fwupdate \
-        --apply 50b94ce5-8b63-4849-8af4-ea479356f0e3
+        --apply {50b94ce5-8b63-4849-8af4-ea479356f0e3} \
         Build/DeveloperBox/RELEASE_GCC5/FV/SYNQUACERFIRMWAREUPDATECAPSULEFMPPKCS7.Cap
 reboot
 ~~~
