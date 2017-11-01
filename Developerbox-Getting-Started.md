@@ -24,6 +24,7 @@ Bugs can be reported at: [bugs.linaro.org](https://bugs.linaro.org/enter_bug.cgi
       * [Updating the platform firmware](#updating-the-platform-firmware)
          * [Capsule update via UEFI](#capsule-update-via-uefi)
          * [Update using serial flasher](#update-using-serial-flasher)
+      * [Resetting the NVRAM](#resetting-the-nvram)
    * [Low-level (CM3) firmware](#low-level-cm3-firmware)
       * [Update using serial flasher](#update-using-serial-flasher)
          * [Example session log](#example-session-log)
@@ -170,8 +171,13 @@ flash rawwrite 180000 280000
 # Send SPI_NOR_IMAGE.fd via XMODEM (Control-A S in minicom)
 ~~~
 
-For major upgrades (or disaster recovery) it may be necessary to wipe
-the varstore too. To update the UEFI image *and* wipe the varstore, try:
+## Resetting the NVRAM
+
+Occasionally it is necessary to reset the platform's "NVRAM", a special section on the NOR flash which holds the UEFI variable store.
+
+The simplest way to reset the NVRAM is to set DSW3-1 to on and reboot the system. Be sure to remember to set the switch back to the default (off) position, before the next reboot!
+
+Alternatively it is possible to wipe the varstore when updating the UEFI image using the serial flasher, try (note the change if size, from 28000 to 2b0000, compared to a normal flash write operation):
 
 ~~~
 flash rawwrite 180000 2b0000
