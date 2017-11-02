@@ -313,11 +313,12 @@ EOF
 openocd \
         -f interface/ftdi/dp_busblaster.cfg \
         -f sc2a11.cfg \
+        -c "init" \
         -c "reset halt" \
         -c "mwb 0x44100000 3" \
         -c "load_image flash-writer-maverick-evb-4bytemode.axf-cd59a5d" \
         -c "resume 0x800051" \
-        -c "quit"
+        -c "exit"
 ~~~
 
 At this point the SC2A11 Flash writer should be running on the CM3 console and NOR can be updated:
