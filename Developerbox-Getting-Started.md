@@ -289,7 +289,7 @@ These instructions assume you have a [Bus Blaster](https://www.seeedstudio.com/B
 
 Note: *If you have purchased a Bus Blaster device to perform the recovery, be aware that these devices ship without the CPLD programmed. You must update the CPLD before attempting recovery.*
 
-To load the serial flasher:
+Firstly we must create a configuration file to describe the board:
 
 ~~~
 cat > sc2a11.cfg <<EOF
@@ -310,6 +310,24 @@ jtag newtap auto0 tap -irlen 4 -expected-id 0x6ba00477
 
 target create \$_TARGETNAME cortex_m -endian \$_ENDIAN -chain-position auto0.tap
 EOF
+~~~
+
+If your board was bricked by a failed attempt to update the CM3 firmware then the flasher tool is still present in NOR but there is no bootloader to launch it. Try:
+
+~~~
+openocd \
+        -f interface/ftdi/dp_busblaster.cfg \
+        -f sc2a11.cfg \
+        -c "init" \
+        -c "reset halt" \
+        -c "mwb 0x44100000 3" \
+        -c "resume 0x8fe0050" \
+        -c "exit"
+~~~
+
+Alternatively, if your NOR has been totally erased (this is unlikely, but certainly possible) then you may have to load a flasher tool into RAM:
+
+~~~
 openocd \
         -f interface/ftdi/dp_busblaster.cfg \
         -f sc2a11.cfg \
@@ -321,7 +339,7 @@ openocd \
         -c "exit"
 ~~~
 
-At this point the SC2A11 Flash writer should be running on the CM3 console and NOR can be updated:
+Whichever approach is used, at this point the SC2A11 Flash writer should be running on the CM3 console and NOR can be updated:
 
 ~~~
 flash write s-mir-cm3
