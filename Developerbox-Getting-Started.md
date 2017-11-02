@@ -206,13 +206,13 @@ or not it requires contains any changes!
 ~~~
 flash write s-mir-cm3
 # Send new option ROM via XMODEM
-# edk2-non-osi/Platform/Socionext/DeveloperBox/synquacer_eeprom_pcie0snoop_on_pcie1snoop_on.bin
+# synquacer_eeprom_pcie0snoop_on_pcie1snoop_on.bin
 flash write p-REMOVEmasterCAPS-cm3
 # Send new CM3 firmware via XMODEM
 ~~~
 
-The currently recommended firmware is: `ramfw_20171012.bin` (sha1sum:
-`75248b644a5edd8fe9b3102b9bd2e7b220a3fa30`).
+The currently recommended firmware is: `ramfw_20171102.bin` (sha1sum:
+`6dad40f7d055346a7cd095ed432c677bf2509c8e`).
 
 ### Example session log
 
