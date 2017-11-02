@@ -285,9 +285,9 @@ The JTAG recovery process allows the serial flasher to be run from SRAM, thus al
 
 To recovery the board you will need a suitable JTAG programmer. The SC2A11 is interfaced using 1.8v TTL logic. Your programmer must support 1.8v signalling and, if the programmer supports powering the target device, this feature **must** be disabled before you connect the programmer to the board (many programmers provide a 3.3v power supply and applying this voltage could damage the board).
 
-These instructions assume you have a [Bus Blaster](https://www.seeedstudio.com/Bus-Blaster-v3-p-1415.html) running using the stock firmware (and with the power supply jumper removed as discussed above). In the instructions below, replace `interface/ftdi/dp_busblaster.cfg` with whatever is appropriate for your programmer.
+These instructions assume you have a [Bus Blaster](https://www.seeedstudio.com/Bus-Blaster-v3-p-1415.html) running using a [KT-Link compatible buffer](https://github.com/bharrisau/busblaster) and with the **power supply jumper removed** (as discussed above). In the instructions below, replace `interface/ftdi/dp_busblaster_kt-link.cfg` with whatever is appropriate for your programmer.
 
-Note: *If you have purchased a Bus Blaster device to perform the recovery, be aware that these devices ship without the CPLD programmed. You must update the CPLD before attempting recovery.*
+Note: *If you have purchased a Bus Blaster device to perform the recovery, it will not have been shipped with a KT-Link compatible buffer (they are usually shipped with selftest firmware). To update the buffer, try `git clone https://github.com/bharrisau/busblaster` followed by `openocd -f board/dp_busblaster_v3.cfg -c "adapter_khz 1000; init; svf synthesis/system.svf; shutdown"`*
 
 Firstly we must create a configuration file to describe the board:
 
@@ -316,7 +316,7 @@ If your board was bricked by a failed attempt to update the CM3 firmware then th
 
 ~~~
 openocd \
-        -f interface/ftdi/dp_busblaster.cfg \
+        -f interface/ftdi/dp_busblaster_kt-link.cfg \
         -f sc2a11.cfg \
         -c "init" \
         -c "reset halt" \
@@ -329,7 +329,7 @@ Alternatively, if your NOR has been totally erased (this is unlikely, but certai
 
 ~~~
 openocd \
-        -f interface/ftdi/dp_busblaster.cfg \
+        -f interface/ftdi/dp_busblaster_kt-link.cfg \
         -f sc2a11.cfg \
         -c "init" \
         -c "reset halt" \
