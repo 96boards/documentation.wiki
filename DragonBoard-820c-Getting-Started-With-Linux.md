@@ -83,10 +83,10 @@ If the flashing process succeeded, all the right bootloaders and partition table
 
 You should some see debug traces on the console, and at the end something like:
 
-`S- QC_IMAGE_VERSION_STRING=BOOT.XF.1.0-00301`
-`...`
-`...`
-`fastboot: processing commands`
+    S- QC_IMAGE_VERSION_STRING=BOOT.XF.1.0-00301
+    ...
+    ...
+    fastboot: processing commands
 
 Some board might have a valid boot partition pre-flashed, in which case the bootloader will load it and boot it. So if you see a Linux kernel being booted before flashing it yourself, then power cycle the board and press the Vol (-) key , so that it will force the bootloader to stop in fastboot mode. And normally you should now see the following in the UART console:
 
@@ -192,3 +192,10 @@ The scripts to build the SD rescue image can be found here:
 * https://git.linaro.org/ci/job/configs.git/tree/lt-qcom-bootloader/dragonboard820c/builders.sh: where the actual commands are being executed.
 
 It should be fairly straight forward to run these scripts locally. In case of troubles, feel free to ask support on the 96boards forum.
+
+## USB flashing tool
+
+Bricked boards can also be recovered using USB. An open source tool that implements the Qualcomm Sahara protocol exists and is available at : https://git.linaro.org/landing-teams/working/qualcomm/qdl.git/.
+
+When booting from `USB` the internal SoC ROM code (also called PBL) implements the Sahara protocol to communicate with a PC host. After an initial setup phase, the Sahara protocol can be used to download a flashing programmer into the SoC internal memory, which implements the Firehose protocol. This protocol allows the host PC to send commands to write into the onboard storage (eMMC or UFS). The programmer file is included in the QDN Linux board support release from Qualcomm, however the specific write commands are not provided yet. More detailed instructions to use QDL to recover a bricked board will be available soon.
+
