@@ -1,3 +1,6 @@
+![Developerbox (cased)](http://people.linaro.org/~daniel.thompson/sn_pr20170922_01_photo1.jpg)
+![Developerbox (board only)](http://people.linaro.org/~daniel.thompson/sn_pr20170922_01_photo3.jpg)
+
 # Disclaimer
 
 The Developerbox is not yet commercially available and users have been
