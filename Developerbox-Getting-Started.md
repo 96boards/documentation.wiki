@@ -1,5 +1,5 @@
-[![Developerbox (cased)](http://people.linaro.org/~daniel.thompson/sn_pr20170922_01_photo1.jpg)](https://www.socionext.com/cn/pr/sn_pr20170922_01e.pdf)
-[![Developerbox (board only)](http://people.linaro.org/~daniel.thompson/sn_pr20170922_01_photo3.jpg)](http://www.socionext.com/jp/pr/sn_pr20170922_01_photo3.jpg)
+[![Developerbox (cased)](http://people.linaro.org/~daniel.thompson/sn_pr20170922_01_photo1.jpg#1)](https://www.socionext.com/cn/pr/sn_pr20170922_01e.pdf)
+[![Developerbox (board only)](http://people.linaro.org/~daniel.thompson/sn_pr20170922_01_photo3.jpg#1)](http://www.socionext.com/jp/pr/sn_pr20170922_01_photo3.jpg)
 
 # Disclaimer
 
