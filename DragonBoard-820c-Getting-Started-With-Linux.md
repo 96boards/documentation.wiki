@@ -87,9 +87,9 @@ Alternatively, the Dragonboard 820c can also be recovered/flashed using USB. An 
 
 This is provided in source code, and it needs to be compiled locally. It uses libxml, so on Ubuntu/Debian you will need:
 
-    sudo apt-get install libxml2
+    sudo apt-get install libxml2-dev
 
-To compile qdl project, it should be as simple as running `make` command in the root of the project.
+To compile `qdl` project, it should be as simple as running `make` command in the root of the project.
 
 ## Connecting the DB820c
 
@@ -199,7 +199,7 @@ You can use the same boot image as mentioned in the previous section.
 
 If all steps went fine, you should now have a Debian desktop with working GPU. The default image uses LxQt desktop, with the SDDM login manager. The desktop should be started by default with the `linaro` user, it can be stopped/restarted using `systemctl` commands, such as:
 
-`sudo systemctl stop sddm`
+    sudo systemctl stop sddm
 
 # Installing an Open Embedded based image
 
@@ -242,4 +242,3 @@ The scripts to build the SD rescue image can be found here:
 * https://git.linaro.org/ci/job/configs.git/tree/lt-qcom-bootloader/dragonboard820c/builders.sh: where the actual commands are being executed.
 
 It should be fairly straight forward to run these scripts locally. In case of troubles, feel free to ask support on the 96boards forum.
-
