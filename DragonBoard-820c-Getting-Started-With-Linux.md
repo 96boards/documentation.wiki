@@ -8,8 +8,8 @@ Software releases will be eventually available on 96boards.org, for now all buil
 # Bootloaders
 
 The DB820c might come with bootloaders pre-loaded, however it is recommended to install the default bootloaders available on 96boards.org. The DB820c can be rescued using the bootloader package from http://builds.96boards.org/snapshots/dragonboard820c/linaro/rescue/latest/. Each build includes the following files:
-* `dragonboard820c_sdcard_rescue-xx.zip` it is an SD card image that can be used to rescue the DB820c. You would flash the image on your PC, and use it to boot the DB820c from SD. The rescue image will boot into fastboot mode, which would allow the user to install all relevant bootloaders into the the onboard storage (an UFS disk).
-* `dragonboard820c_bootloader_ufs_linux-xx.zip` it includes all needed bootloaders that can be flashed into the UFS onboard storage, there is an included `flashall` script that can be used 
+* `dragonboard-820c-sdcard-rescue-xx.zip` it is an SD card image that can be used to rescue the DB820c. You would flash the image on your PC, and use it to boot the DB820c from SD. The rescue image will boot into fastboot mode, which would allow the user to install all relevant bootloaders into the the onboard storage (an UFS disk).
+* `dragonboard-820c-bootloader-ufs-linux-xx.zip` it includes all needed bootloaders that can be flashed into the UFS onboard storage, there is an included `flashall` script that can be used
 
 The bootloader packages released on 96boards are based on the Linux firmware board support package released by Qualcomm on QDN website.
 
@@ -41,9 +41,9 @@ The main useful partitions for now are :
 As mentioned above, SD rescue images are published with on 96boards.org, download all files from:
 http://builds.96boards.org/snapshots/dragonboard820c/linaro/rescue/latest/
 
-Then, extract the SD card image from the file `dragonboard820c_sdcard_rescue-xx.zip` and on your PC, you can write the image file to a micro SD card:
+Then, extract the SD card image from the file `dragonboard-820c-sdcard-rescue-xx.zip` and on your PC, you can write the image file to a micro SD card:
 
-    dd if=db820c_sd_rescue.img of=/dev/<your micro SD card> bs=4M oflag=sync status=noxfer
+    dd if=dragonboard-820c-sdcard-rescue-20.img of=/dev/<your micro SD card> bs=4M oflag=sync status=noxfer
 
 ## Connecting the DB820c
 
@@ -64,7 +64,7 @@ which means that the board has entered in fastboot mode properly.
 
 When booting with the SD rescue image, the `fastboot flash` command will in turn write into the onboard UFS. So it can be used to (re)partition the UFS, and/or flash any partition.
 
-From the files downloaded earlier, extract the content of `dragonboard820c_bootloader_ufs_linux-xx.zip` and then you can reflash the entire UFS using the provided script:
+From the files downloaded earlier, extract the content of `dragonboard-820c-bootloader-ufs-linux-xx.zip` and then you can reflash the entire UFS using the provided script:
 
     ./flashall
 
