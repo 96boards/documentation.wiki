@@ -9,7 +9,14 @@ Software releases will be eventually available on 96boards.org, for now all buil
 
 The DB820c might come with bootloaders pre-loaded, however it is recommended to install the default bootloaders available on 96boards.org. The DB820c can be rescued using the bootloader package from http://builds.96boards.org/snapshots/dragonboard820c/linaro/rescue/latest/. Each build includes the following files:
 * `dragonboard-820c-sdcard-rescue-xx.zip` it is an SD card image that can be used to rescue the DB820c. You would flash the image on your PC, and use it to boot the DB820c from SD. The rescue image will boot into fastboot mode, which would allow the user to install all relevant bootloaders into the the onboard storage (an UFS disk).
-* `dragonboard-820c-bootloader-ufs-linux-xx.zip` it includes all needed bootloaders that can be flashed into the UFS onboard storage, there is an included `flashall` script that can be used
+* `dragonboard-820c-bootloader-ufs-linux-xx.zip` it includes all needed
+bootloaders that can be flashed into the UFS onboard storage
+
+The bootloaders can be flashed onto the Dragonboard 820c using two different methods:
+1. Using the SD rescue image
+1. Using USB flashing tools
+
+Both methods are described in this wiki.
 
 The bootloader packages released on 96boards are based on the Linux firmware board support package released by Qualcomm on QDN website.
 
@@ -69,6 +76,49 @@ From the files downloaded earlier, extract the content of `dragonboard-820c-boot
     ./flashall
 
 If everything works fine, you should be all set now. And you can proceed further with this wiki to install Debian or OpenEmbedded images released on 96boards.
+
+# Flashing with USB
+
+Alternatively, the Dragonboard 820c can also be recovered/flashed using USB. An open source tool that implements the Qualcomm Sahara protocol has been developed by Linaro. When booting from `USB` the internal SoC ROM code (also called PBL) implements the Sahara protocol to communicate with a PC host. After an initial setup phase, the Sahara protocol can be used to download a flashing programmer into the SoC internal memory, which implements the Firehose protocol. This protocol allows the host PC to send commands to write into the onboard storage (eMMC or UFS). The programmer file is included in the QDN Linux board support release from Qualcomm.
+
+## Get the Linux flashing tool
+
+    git clone https://git.linaro.org/landing-teams/working/qualcomm/qdl.git
+
+This is provided in source code, and it needs to be compiled locally. It uses libxml, so on Ubuntu/Debian you will need:
+
+    sudo apt-get install libxml2
+
+To compile qdl project, it should be as simple as running `make` command in the root of the project.
+
+## Connecting the DB820c
+
+* In order to force the DB820c to boot on USB, you need to configure S1 switch properly. S1 is on the back of the board underneath the micro SD slot.
+* If you have a P2 board (or above, which is the most likely situation), set it to `ON,OFF,OFF,ON`. Otherwise if you have a P1 board, set it to `ON,ON,OFF,ON`
+* Connect a USB cable from the micro USB to your PC.
+* Connect UART console
+
+## Flashing the device
+
+Download and unzip the most recent bootloader package:
+
+http://builds.96boards.org/snapshots/dragonboard820c/linaro/rescue/latest/dragonboard-820c-bootloader-ufs-linux-*.zip
+
+Then run:
+
+    cd dragonboard-820c-bootloader-ufs-linux-*/
+    sudo <PATH to qdl>/qdl prog_ufs_firehose_8996_ddr.elf rawprogram.xml patch.xml
+
+It should take a few seconds. And you should eventually get something like that:
+
+    ...
+    ...
+    Update Backup Header with CRC of Backup Header.
+    LOG: crc start sector 393215, over bytes 92
+    LOG: Patched sector 393215 with 8FDB38DF
+    LUN1 is now bootable device
+    LOG: Inside handlePower() - Requested POWER_RESET
+    LOG: Issuing bsp_target_reset() after 1 seconds, if this hangs, do you have WATCHDOG enabled?
 
 # Booting into fastboot
 
@@ -192,10 +242,4 @@ The scripts to build the SD rescue image can be found here:
 * https://git.linaro.org/ci/job/configs.git/tree/lt-qcom-bootloader/dragonboard820c/builders.sh: where the actual commands are being executed.
 
 It should be fairly straight forward to run these scripts locally. In case of troubles, feel free to ask support on the 96boards forum.
-
-## USB flashing tool
-
-Bricked boards can also be recovered using USB. An open source tool that implements the Qualcomm Sahara protocol exists and is available at : https://git.linaro.org/landing-teams/working/qualcomm/qdl.git/.
-
-When booting from `USB` the internal SoC ROM code (also called PBL) implements the Sahara protocol to communicate with a PC host. After an initial setup phase, the Sahara protocol can be used to download a flashing programmer into the SoC internal memory, which implements the Firehose protocol. This protocol allows the host PC to send commands to write into the onboard storage (eMMC or UFS). The programmer file is included in the QDN Linux board support release from Qualcomm, however the specific write commands are not provided yet. More detailed instructions to use QDL to recover a bricked board will be available soon.
 
