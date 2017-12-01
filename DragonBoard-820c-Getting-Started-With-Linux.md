@@ -168,32 +168,32 @@ To install the Debian root file system:
 
 So, assuming you are trying to use the latest build:
 
-    wget http://builds.96boards.org/snapshots/dragonboard820c/linaro/debian/latest/linaro-*-developer-qcom-snapdragon-arm64-*.img.gz
-    gunzip linaro-*-developer-qcom-snapdragon-arm64-*.img.gz
-    fastboot flash userdata linaro-*-developer-qcom-snapdragon-arm64-*.img
+    wget http://builds.96boards.org/snapshots/dragonboard820c/linaro/debian/latest/linaro-buster-developer-dragonboard-820c-*.img.gz
+    gunzip linaro-buster-developer-dragonboard-820c-*.img.gz
+    fastboot flash userdata linaro-buster-developer-dragonboard-820c-*.img
 
 You can also mount the rootfs image on an NFS partition; to do that and since the image above is an sparse image you will have to first unsparse it and then mount it.
 
-    simg2img linaro-*-developer-qcom-snapdragon-arm64-*.img rootfs.img
+    simg2img linaro-buster-developer-dragonboard-820c-*.img rootfs.img
     mount -t nfs rootfs.img mnt/
 
 You can download the prebuilt boot image as well, from the same location.
 
-    wget http://builds.96boards.org/snapshots/dragonboard820c/linaro/debian/latest/boot-linaro-*-qcom-snapdragon-arm64-*.img.gz
-    gunzip boot-linaro-*-qcom-snapdragon-arm64-*.img.gz
-    fastboot flash boot boot-linaro-*-qcom-snapdragon-arm64-*.img
+    wget http://builds.96boards.org/snapshots/dragonboard820c/linaro/debian/latest/boot-linaro-buster-dragonboard-820c-*.img.gz
+    gunzip boot-linaro-buster-dragonboard-820c-*.img.gz
+    fastboot flash boot boot-linaro-buster-dragonboard-820c-*.img
 
 To update the kernel command line embedded in the .img to support an NFS mounted root partition the command could be as follows (for an nfs server in 192.168.1.4)
 
-        abootimg -u boot-linaro-*-qcom-snapdragon-arm64-*.img -c "cmdline=root=/dev/nfs rw nfsroot=192.168.1.4:/Exports/qcom/rootfs,v3,tcp rootwait console=tty0 console=ttyMSM0,115200n8"
+        abootimg -u boot-linaro-buster-dragonboard-820c-*.img -c "cmdline=root=/dev/nfs rw nfsroot=192.168.1.4:/Exports/qcom/rootfs,v3,tcp rootwait console=tty0 console=ttyMSM0,115200n8"
 
 ## Graphical image (with GPU)
 
 Instead of using the ``developer`` image as per the previous section, you can use the ``desktop`` image, e.g. 
 
-    wget http://builds.96boards.org/snapshots/dragonboard820c/linaro/debian/latest/linaro-*-alid-qcom-snapdragon-arm64-*.img.gz
-    gunzip linaro-*-alip-qcom-snapdragon-arm64-*.img.gz
-    fastboot flash userdata linaro-*-alip-qcom-snapdragon-arm64-*.img
+    wget http://builds.96boards.org/snapshots/dragonboard820c/linaro/debian/latest/linaro-buster-alip-dragonboard-820c-*.img.gz
+    gunzip linaro-buster-alip-dragonboard-820c-*.img.gz
+    fastboot flash userdata linaro-buster-alip-dragonboard-820c-*.img
 
 You can use the same boot image as mentioned in the previous section.
 
