@@ -94,7 +94,7 @@ tools/fip_create/fip_create \
 ~~~ sh
 cd $WORKSPACE
 export PACKAGES_PATH=$WORKSPACE/edk2:$WORKSPACE/edk2-platforms:$WORKSPACE/edk2-non-osi
-export ACTIVE_PLATFORM="`find $WORKSPACE -name DeveloperBox.dsc`"
+export ACTIVE_PLATFORM="Platform/Socionext/DeveloperBox/DeveloperBox.dsc"
 export GCC5_AARCH64_PREFIX=aarch64-linux-gnu-
 unset ARCH
 
