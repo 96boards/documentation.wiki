@@ -425,7 +425,7 @@ As shipped the default DIP switch positions are:
 
  * The default boot timeout is quite long. It can be shortened by setting the appropriate EFI variable:
 
-   efibootmgr -t <seconds>
+   `efibootmgr -t <seconds>`
 
 ## Debian
 
