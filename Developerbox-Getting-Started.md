@@ -200,6 +200,29 @@ been erased. For example sending *Control-A Control-S* rather than
 possible to recovery a soft-bricked board using a JTAG programmer
 (see below).
 
+The serial flasher can be enabled in two ways.
+
+1. Turn the board off, set DSW2-7 to on and turn the board
+   on again. The flasher program will be started automatically;
+   don't forget to turn the switch off again after flashing.
+2. Send a keypress to LS-UART0 shortly after turning on the
+   power to the board and enter `update firmware` at the
+   resulting command prompt. In some systems the timeout to
+   enter the initial keypress is *very* short meaning it is best to 
+   send repeated keypresses commencing before you turn the board on
+   (a.k.a. keyboard auto-repeat).
+
+When the serial flasher is running correctly is will show the following
+boot messages:
+
+~~~
+/*------------------------------------------*/
+/*  SC2A11 "SynQuacer" series Flash writer  */
+/*------------------------------------------*/
+
+Command Input >
+~~~
+
 Update the low-level firmware only when strictly necessary, and it
 is recommended to always "practice" by updating the option ROM whether
 or not it requires contains any changes!
