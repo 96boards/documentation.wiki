@@ -1,3 +1,10 @@
+h1. This page is old and deprecated. 
+
+More recent instructions to use AOSP on Dragonboard 410c are available "here":https://www.96boards.org/documentation/ConsumerEdition/DragonBoard-410c/Guides/AOSP.md.html
+
+***
+
+
 h4. Building AOSP from source
 
 Additional AOSP repositories are hosted at:
