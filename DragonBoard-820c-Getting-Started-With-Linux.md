@@ -125,7 +125,7 @@ It should take a few seconds. And you should eventually get something like that:
 If the flashing process succeeded, all the right bootloaders and partition table should have been set. And fastboot can now be used to flash Linux root file system. The first thing to try is to get into fastboot, to make sure the flashing completed properly.
 
 * Power off the board
-* Set Switch S1 to `OFF,OFF,OFF,OFF`.
+* Set Switch S1 to `OFF,OFF,OFF,OFF`. If you have a P1 or earlier board you may need to use `OFF,ON,OFF,OFF`.
 * Connect the debug UART / serial console to your Linux PC, if not done already
 * Connect the micro USB cable (J4) to your Linux PC.
 * Open UART/serial console
