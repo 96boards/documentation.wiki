@@ -14,7 +14,7 @@ Welcome to the supporting documentation for <a href="http://96boards.org" target
 
 #### _96Boards_
 
-- [Consumer Edition](https://github.com/96boards/documentation/blob/master/consume/README.md)
+- [Consumer Edition](https://github.com/96boards/documentation/blob/master/consumer/README.md)
 - [Enterprise Edition](https://github.com/96boards/documentation/blob/master/enterprise/README.md)
 - [IoT Edition](https://github.com/96boards/documentation/blob/master/iot/README.md)
 
