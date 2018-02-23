@@ -1,5 +1,7 @@
 # Dragonboard 410c Installation Guide for Linux and Android
 
+## Install instructions (all methods)
+
 All Linux and Android downloads & instructions have been moved to the [DragonBoard 410c landing page in the 96boards/documentation repository](https://www.96boards.org/documentation/consumer/dragonboard410c/)
 
 ## UART Serial Console
