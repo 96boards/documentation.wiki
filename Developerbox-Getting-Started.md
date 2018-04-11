@@ -132,7 +132,7 @@ The platform firmware can be updated in two different ways:
 As root:
 
 ~~~
-# (temporary - you might have to update fwupaa64.efi until the latest version starts to land in install images)
+# this requires fwupdate version 10 or later (debian buster or stretch-backports, fedora 28, ubuntu 18.04)
 apt install fwupdate
 fwupdate \
         --apply {50b94ce5-8b63-4849-8af4-ea479356f0e3} \
