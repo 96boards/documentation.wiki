@@ -21,9 +21,6 @@ Bugs can be reported at: [bugs.linaro.org](https://bugs.linaro.org/enter_bug.cgi
 # Table of contents
 
    * [Platform firmware](#platform-firmware)
-      * [Cloning the sources](#cloning-the-sources)
-      * [Build ARM Trusted Firmware](#build-arm-trusted-firmware)
-      * [Build EDK2](#build-edk2)
       * [Updating the platform firmware](#updating-the-platform-firmware)
          * [Capsule update via UEFI](#capsule-update-via-uefi)
          * [Update using serial flasher](#update-using-serial-flasher)
