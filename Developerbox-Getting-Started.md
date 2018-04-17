@@ -50,69 +50,7 @@ To update (from vim) try  :.!../github-markdown-toc/gh-md-toc %
 
 # Platform firmware
 
-These instructions assume you have created a working directory and
-stored its name in the environment variable, WORKSPACE. In addition to
-testing on an x86 PC, these instructions are known to work, without
-modification, on a Developerbox running Debian Stretch.
-
-In addition to the "normal" build tools you will also need a few specialist tools:
-
-~~~
-sudo apt install acpica-tools device-tree-compiler uuid-dev
-~~~
-
-## Cloning the sources
-
-~~~
-git clone git://git.linaro.org/leg/noupstream/arm-trusted-firmware.git -b synquacer (optional)
-git clone git://git.linaro.org/leg/noupstream/edk2-platforms.git -b developer-box
-git clone git://git.linaro.org/leg/noupstream/edk2-non-osi.git -b developer-box
-git clone git://git.linaro.org/leg/noupstream/edk2.git -b developer-box
-git clone https://github.com/openssl/openssl  -b OpenSSL_1_1_0e
-(cd edk2/CryptoPkg/Library/OpensslLib/; ln -s ../../../../openssl .)
-~~~
-
-## Rebuild ARM Trusted Firmware (optional)
-
-~~~ sh
-cd $WORKSPACE/arm-trusted-firmware
-make -j `nproc` \
-	CROSS_COMPILE=aarch64-linux-gnu- \
-	PLAT=ashbrook_5 \
-	BL33_BASE=0x8200000 \
-	all fiptool
-tools/fip_create/fip_create \
-	--dump \
-	--tb-fw ./build/ashbrook_5/release/bl1.bin \
-	--soc-fw ./build/ashbrook_5/release/bl2.bin \
-	--scp-fw ./build/ashbrook_5/release/bl31.bin \
-	../edk2-non-osi/Platform/Socionext/DeveloperBox/fip_all_arm_tf.bin
-~~~
-
-## Build EDK2
-
-~~~ sh
-cd $WORKSPACE
-export PACKAGES_PATH=$WORKSPACE/edk2:$WORKSPACE/edk2-platforms:$WORKSPACE/edk2-non-osi
-export ACTIVE_PLATFORM="Platform/Socionext/DeveloperBox/DeveloperBox.dsc"
-export GCC5_AARCH64_PREFIX=aarch64-linux-gnu-
-unset ARCH
-
-. edk2/edksetup.sh
-make -C edk2/BaseTools
-
-build -p $ACTIVE_PLATFORM -b RELEASE -a AARCH64 -t GCC5 -n `nproc` -D DO_X86EMU=TRUE
-~~~
-
-The firmware image, which comprises the option ROM, ARM trusted firmware
-and EDK2 itself, can be found `Build/DeveloperBox/RELEASE_GCC5/FV/`. Use `SYNQUACERFIRMWAREUPDATECAPSULEFMPPKCS7.Cap` for UEFI capsule update and `SPI_NOR_IMAGE.fd` for the serial flasher.
-
-Note #1: *`-t GCC5` can be loosely translated as "enable
-         link-time-optimization"; any version of gcc >= 5 will
-	 support this feature and may be used to build EDK2*.  
-	 
-Note #2: *Replace `-b RELEASE` with `-b DEBUG` to build a debug 
-         version of the firmware*.
+This section has moved to the main documentation. For build instructions see: https://www.96boards.org/documentation/enterprise/developerbox/build/
 
 ## Updating the platform firmware
 
@@ -129,16 +67,7 @@ The platform firmware can be updated in two different ways:
 
 ### Capsule update via UEFI
 
-As root:
-
-~~~
-# this requires fwupdate version 10 or later (debian buster or stretch-backports, fedora 28, ubuntu 18.04)
-apt install fwupdate
-fwupdate \
-        --apply {50b94ce5-8b63-4849-8af4-ea479356f0e3} \
-        Build/DeveloperBox/RELEASE_GCC5/FV/SYNQUACERFIRMWAREUPDATECAPSULEFMPPKCS7.Cap
-reboot
-~~~
+This section has moved to the main documentation. For capsule update instructions see: https://www.96boards.org/documentation/enterprise/developerbox/installation/
 
 ### Update using serial flasher
 
