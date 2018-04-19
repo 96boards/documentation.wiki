@@ -1,12 +1,6 @@
 [![Developerbox (cased)](http://people.linaro.org/~daniel.thompson/sn_pr20170922_01_photo1.jpg#1)](https://www.socionext.com/cn/pr/sn_pr20170922_01e.pdf)
 [![Developerbox (board only)](http://people.linaro.org/~daniel.thompson/sn_pr20170922_01_photo3.jpg#1)](http://www.socionext.com/jp/pr/sn_pr20170922_01_photo3.jpg)
 
-# Disclaimer
-
-The Developerbox is not yet commercially available and users have been
-allocated boards for testing purposes only. Please expect limited 
-documentation and support until further notice.
-
 # Reporting problems
 
 This section applies only to participants in the Developerbox test programme.
