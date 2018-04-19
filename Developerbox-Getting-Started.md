@@ -3,8 +3,6 @@
 
 # Reporting problems
 
-This section applies only to participants in the Developerbox test programme.
-
 Before reporting any problems with Developerbox please ensure that they
 have not been reported already ([open
 issues](https://bugs.linaro.org/buglist.cgi?bug_status=__open__&product=developerbox)) and 
