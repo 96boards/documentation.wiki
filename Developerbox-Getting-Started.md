@@ -11,6 +11,7 @@
       * [Workarounds for pre-production boards](#workarounds-for-pre-production-boards)
    * [DIP switches](#dip-switches)
    * [Hints and tips](#hints-and-tips)
+   * [Troubleshooting](#troubleshooting)
    * [Reporting problems](#reporting-problems)
 
 <!--
@@ -59,6 +60,19 @@ As shipped the default DIP switch positions are:
 # Hints and tips
 
 This section has moved, see [Getting started](https://www.96boards.org/documentation/enterprise/developerbox/getting-started/#hints-and-tips).
+
+# Troubleshooting
+
+## Screen freezes with ASUS GT710-SL-1GD5
+
+To make GT710-SL-1GD5 run in PCIe Gen2 link speed and work stably, 
+need to add configuration for nouveau driver.
+
+In Debian Stretch:
+
+    # echo "options nouveau config=NvClkMode=15" >> /etc/modprobe.d/nouveau.conf
+    # update-initramfs -u
+    # reboot
 
 # Reporting problems
 
