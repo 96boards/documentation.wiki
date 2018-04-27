@@ -70,7 +70,7 @@ need to add configuration for nouveau driver.
 
 In Debian Stretch:
 
-    # echo "options nouveau config=NvClkMode=15" >> /etc/modprobe.d/nouveau.conf
+    # echo "options nouveau config=NvClkMode=auto" >> /etc/modprobe.d/nouveau.conf
     # update-initramfs -u
     # reboot
 
