@@ -30,7 +30,7 @@ The following binaries are required:
 
 ## Install from prebuilt binaries
 
-Latest UEFI snapshot builds are published [here](http://builds.96boards.org/snapshots/hikey/linaro/uefi/latest). Download the following files:
+Latest UEFI snapshot builds are published [here](https://snapshots.linaro.org/96boards/hikey/linaro/uefi-openplatformpkg/latest/). Download the following files:
 * [l-loader.bin](http://builds.96boards.org/snapshots/hikey/linaro/uefi/latest/l-loader.bin)
 * [fip.bin](http://builds.96boards.org/snapshots/hikey/linaro/uefi/latest/fip.bin)
 * [ptable-linux-4g.img](http://builds.96boards.org/snapshots/hikey/linaro/uefi/latest/ptable-linux-4g.img) or [ptable-linux-8g.img](http://builds.96boards.org/snapshots/hikey/linaro/uefi/latest/ptable-linux-8g.img)
