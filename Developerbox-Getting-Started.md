@@ -1,37 +1,22 @@
 [![Developerbox (cased)](http://people.linaro.org/~daniel.thompson/sn_pr20170922_01_photo1.jpg#1)](https://www.socionext.com/cn/pr/sn_pr20170922_01e.pdf)
 [![Developerbox (board only)](http://people.linaro.org/~daniel.thompson/sn_pr20170922_01_photo3.jpg#1)](http://www.socionext.com/jp/pr/sn_pr20170922_01_photo3.jpg)
 
-# Table of contents
+# Documentation
 
-   * [Platform firmware](#platform-firmware)
-   * [Hardware setup](#hardware-setup)
-      * [Minimal build](#minimal-build)
-      * [DIMM slot layout](#dimm-slot-layout)
-      * [UART for main system and CM3 SCP](#uart-for-main-system-and-cm3-scp)
-      * [Workarounds for pre-production boards](#workarounds-for-pre-production-boards)
-   * [DIP switches](#dip-switches)
-   * [Hints and tips](#hints-and-tips)
-   * [Troubleshooting](#troubleshooting)
-   * [Reporting problems](#reporting-problems)
+This page is no longer the main entry point for Developerbox documentation. Please see:
 
-<!--
-Created by [gh-md-toc](https://github.com/ekalinin/github-markdown-toc)
+ * [Front page](https://www.96boards.org/documentation/enterprise/developerbox/)
+ * [ERP and Third Party operating systems](https://www.96boards.org/documentation/enterprise/developerbox/downloads/)
+ * [Known problems](https://www.96boards.org/documentation/enterprise/developerbox/support/known-issues.html)
+ * [Contribution guide (how to change the Developerbox documentation)](https://www.96boards.org/documentation/CONTRIBUTE.md.html)
 
-To update (from vim) try  :.!../github-markdown-toc/gh-md-toc %
--->
+If you have any support questions related to your Developerbox please use the [community forum](https://discuss.96boards.org/c/products/developerbox).
 
-# Platform firmware
+---
 
-The Developerbox firmware documentation has moved. Please see:
+# Pre-production boards
 
-* [Getting Started](https://www.96boards.org/documentation/enterprise/developerbox/getting-started/)
-* [Installation](https://www.96boards.org/documentation/enterprise/developerbox/installation/)
-* [Build from source](https://www.96boards.org/documentation/enterprise/developerbox/build/)
-* [Board recovery](https://www.96boards.org/documentation/enterprise/developerbox/installation/board-recovery.md.html)
-
-# Hardware setup
-
-This information has been superseded by the assembly guide, see: http://www.socionext.com/en/download/catalog/MN04-00002-1E.pdf
+The main documentation does not describe the quirks of the pre-production boards. If you have a pre-production board additional information can be found here. If you do not **know** that you have a pre-production board then you almost certainly do not and you do not need to read this section! 
 
 ## UART for main system and CM3 SCP
 
@@ -49,7 +34,7 @@ The rear USB3 sockets have D+/D- swapped preventing the sockets from working. Th
 
 The reset switch (and associated pin header) is connected to an advisory reset line rather than the power-on reset, making it unreliable. The power-on reset signal is available on pin 4 of the 96Boards low-speed connector. If you have a chassis reset switch it is recommended to use jumper wires to connect the switch across pin 2 (GND) and pin 4 (PWR_BTN_N) of the LS connector.
 
-# DIP switches
+## DIP switches
 
 As shipped the default DIP switch positions are:
 
@@ -57,22 +42,7 @@ As shipped the default DIP switch positions are:
  * DSW2: On (3, 4, 5, 6), Off (1, 2, 7, 8)
  * DSW3: All off
 
-# Hints and tips
-
-This section has moved, see [Getting started](https://www.96boards.org/documentation/enterprise/developerbox/getting-started/#hints-and-tips).
-
-# Troubleshooting
-
-## Screen freezes with ASUS GT710-SL-1GD5
-
-To make GT710-SL-1GD5 run in PCIe Gen2 link speed and work stably, 
-need to add configuration for nouveau driver.
-
-In Debian Stretch:
-
-    # echo "options nouveau config=NvClkMode=auto" >> /etc/modprobe.d/nouveau.conf
-    # update-initramfs -u
-    # reboot
+---
 
 # Reporting problems
 
