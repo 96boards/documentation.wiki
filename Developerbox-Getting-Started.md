@@ -3,7 +3,7 @@
 
 # Documentation
 
-This page is no longer the main entry point for Developerbox documentation. Please see:
+This page is no longer the right place for Developerbox documentation. Please see:
 
  * [Front page](https://www.96boards.org/documentation/enterprise/developerbox/)
  * [ERP and Third Party operating systems](https://www.96boards.org/documentation/enterprise/developerbox/downloads/)
@@ -11,6 +11,8 @@ This page is no longer the main entry point for Developerbox documentation. Plea
  * [Contribution guide (how to change the Developerbox documentation)](https://www.96boards.org/documentation/CONTRIBUTE.md.html)
 
 If you have any support questions related to your Developerbox please use the [community forum](https://discuss.96boards.org/c/products/developerbox).
+
+This wiki can be edited but is only intended for content that is not suitable for inclusions in the main documentation (such as hacks for pre-production boards).
 
 ---
 
