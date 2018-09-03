@@ -1,0 +1,1 @@
+Placeholder for information about using Hexagon DSP on Dragonboard 410c and 820c
