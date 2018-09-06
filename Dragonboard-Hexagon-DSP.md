@@ -45,6 +45,7 @@ $ ~/dev/skales/mkbootimg --kernel ~/dev/kernel/arch/arm64/boot/Image \
 ```
 
 # Setup userspace tools on the DragonBoard
+Once booted, the developer image allow you to remotely connect to the DragonBoard through its serial console as root or through ssh. Login is linaro and password is linaro.
 
 ## Build and install qrtr (Qualcomm IPC Router)
 ```
@@ -56,11 +57,13 @@ $ sudo make install
 ```
 
 ## Build and install qmic (QMI IDL compiler)
+```
 $ cd ~
 $ git clone https://github.com/andersson/qmic.git
 $ cd qmic
 $ make
 $ sudo make install
+```
 
 ## Build and install rmtfs (Qualcomm Remote Filesystem Service)
 ```
@@ -80,6 +83,7 @@ $ make
 $ sudo cp ./libadsprpc.so /usr/local/lib/
 $ sudo ldconfig
 ```
+
 ## If needed, create the files that rmtfs provides to the modem:
 ```
 $ dd if=/dev/zero of=/boot/modem_fs1 bs=1572864 count=1
@@ -114,8 +118,10 @@ $ make tree V=hexagon_Debug_dynamic
 ```
 
 The resulting binaries will be in the following folders:
-APPS: examples\common\matrix_multi\UbuntuARM_Debug_aarch64\ship
-DSP: examples\common\matrix_multi\hexagon_Debug_dynamic\ship
+```
+APPS: UbuntuARM_Debug_aarch64/ship
+DSP: hexagon_Debug_dynamic/ship
+```
 
 Copy the content to the DragonBoard
 ```
