@@ -53,7 +53,7 @@ $ git clone git://codeaurora.org/quic/kernel/skales
 
 $ ~/dev/skales/dtbTool -o ~/images/dt.img -s 4096 ~/dev/kernel/arch/arm64/boot/dts/qcom/
 
-$ export CMDLINE="root=/dev/mmcblk1p9 rw rootwait console=tty0 console=ttyMSM0,115200n8"
+$ export CMDLINE="root=/dev/disk/by-partlabel/rootfs rw rootwait console=tty0 console=ttyMSM0,115200n8"
 $ ~/dev/skales/mkbootimg --kernel ~/dev/kernel/arch/arm64/boot/Image \
                --ramdisk ~/dev/initrd.img-4.14.0-qcomlt-arm64 \
                --output ~/dev/boot.img \
