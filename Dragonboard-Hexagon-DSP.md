@@ -2,17 +2,19 @@ This page will help you setting up your environment to execute code on the Hexag
 
 # Setup
 * Linux based host machine
-* db410c running debian. you can get 96boards images [here](https://www.96boards.org/documentation/consumer/dragonboard/dragonboard410c/downloads/debian.md.html). The installation instructions are pretty straightforward and can be found [here](https://www.96boards.org/documentation/consumer/dragonboard/dragonboard410c/installation/)
-* The Hexagon SDK v3.2
+* DragonBoard 410c running debian. You can get 96boards images [here](https://www.96boards.org/documentation/consumer/dragonboard/dragonboard410c/downloads/debian.md.html). The installation instructions are pretty straightforward and can be found [here](https://www.96boards.org/documentation/consumer/dragonboard/dragonboard410c/installation/)
+* The Hexagon SDK
 * A Linux kernel tree with support for the adsprpc driver
-To compile the Linux kernel you'll need the Linaro toolchain https://releases.linaro.org/components/toolchain/binaries/latest/aarch64-linux-gnu/
 
 # Hexagon SDK
-You need to install the Hexagon SDK in order to be able to compile the sample application. It con the host machine from https://developer.qualcomm.com/software/hexagon-dsp-sdk/tools
-Choose version 3.2 as the latest 3.3 version has trouble to compile the sample applications
+You need to install the Hexagon SDK in order to be able to compile the sample application. The SDK can be downloaded [here](https://developer.qualcomm.com/software/hexagon-dsp-sdk/tools). Choose version 3.2 as the latest 3.3 version has trouble to compile the sample applications.
 
-2- Clone the kernel tree with adsprpc support:
-https://git.linaro.org/people/thierry.escande/kernel.git/log/?h=wip/fastrpc-db410c
+# Linux Kernel
+To compile the Linux kernel you'll need the [Linaro toolchain](https://releases.linaro.org/components/toolchain/binaries/latest/aarch64-linux-gnu/).
+
+This kernel tree with FatRPC support is available [here](https://git.linaro.org/people/thierry.escande/kernel.git/log/?h=wip/fastrpc-db410c)
+> $ git clone -b wip/fastrpc-db410c https://git.linaro.org/people/thierry.escande/kernel.git
+
 If you're familliar with kernel building and installing you can skip this section. The simplest way is to build a boot image for the db410c and boot it directly from fastboot.
 
 You also need the apq8016 modem firmware files r1036.1 to get FastRPC support.
