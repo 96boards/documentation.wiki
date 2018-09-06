@@ -10,12 +10,20 @@ This page will help you setting up your environment to execute code on the Hexag
 You need to install the Hexagon SDK in order to be able to compile the sample application. The SDK can be downloaded [here](https://developer.qualcomm.com/software/hexagon-dsp-sdk/tools). Choose version 3.2 as the latest 3.3 version has trouble to compile the sample applications.
 
 # Linux Kernel
-To compile the Linux kernel you'll need the [Linaro toolchain](https://releases.linaro.org/components/toolchain/binaries/latest/aarch64-linux-gnu/).
+To compile the Linux kernel you'll need the [Linaro toolchain](https://releases.linaro.org/components/toolchain/binaries/latest/aarch64-linux-gnu/). Simply decompress the archive somewhere and note this path.
 
-This kernel tree with FatRPC support is available [here](https://git.linaro.org/people/thierry.escande/kernel.git/log/?h=wip/fastrpc-db410c)
-> $ git clone -b wip/fastrpc-db410c https://git.linaro.org/people/thierry.escande/kernel.git
+This kernel tree with FastRPC support is available [here](https://git.linaro.org/people/thierry.escande/kernel.git/log/?h=wip/fastrpc-db410c)
 
-If you're familliar with kernel building and installing you can skip this section. The simplest way is to build a boot image for the db410c and boot it directly from fastboot.
+```
+$ git clone -b wip/fastrpc-db410c https://git.linaro.org/people/thierry.escande/kernel.git
+$ export ARCH=arm64
+$ export CROSS_COMPILE=PATH/TO/LINARO/TOOLCHAIN/bin/aarch64-linux-gnu-
+$ cd kernel
+$ make defconfig
+$ make
+```
+
+Now you need to build a boot image for the db410c and boot it from fastboot.
 
 You also need the apq8016 modem firmware files r1036.1 to get FastRPC support.
 These files are about to released through the QDN. You'll need to replace the files
