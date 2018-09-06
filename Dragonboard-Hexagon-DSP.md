@@ -10,20 +10,38 @@ This page will help you setting up your environment to execute code on the Hexag
 You need to install the Hexagon SDK in order to be able to compile the sample application. The SDK can be downloaded [here](https://developer.qualcomm.com/software/hexagon-dsp-sdk/tools). Choose version 3.2 as the latest 3.3 version has trouble to compile the sample applications.
 
 # Linux Kernel
-To compile the Linux kernel you'll need the [Linaro toolchain](https://releases.linaro.org/components/toolchain/binaries/latest/aarch64-linux-gnu/). Simply decompress the archive somewhere and note this path.
+Let's say your working directory is ~/dev.
 
-This kernel tree with FastRPC support is available [here](https://git.linaro.org/people/thierry.escande/kernel.git/log/?h=wip/fastrpc-db410c)
+To compile the Linux kernel you'll need the [Linaro toolchain](https://releases.linaro.org/components/toolchain/binaries/latest/aarch64-linux-gnu/). Simply decompress the archive in ~/dev.
+
+This kernel tree with FastRPC support is available [here](https://git.linaro.org/people/thierry.escande/kernel.git/log/?h=wip/fastrpc-db410c).
 
 ```
+$ cd ~/dev
 $ git clone -b wip/fastrpc-db410c https://git.linaro.org/people/thierry.escande/kernel.git
 $ export ARCH=arm64
-$ export CROSS_COMPILE=PATH/TO/LINARO/TOOLCHAIN/bin/aarch64-linux-gnu-
+$ export CROSS_COMPILE=~/dev/gcc-linaro-7.3.1-2018.05-x86_64_aarch64-linux-gnu/bin/aarch64-linux-gnu-
 $ cd kernel
 $ make defconfig
 $ make
 ```
+Now you need to build a boot image for the db410c and boot it from fastboot. You'll need a few more tools to get such a boot image. These are dbtool and mkbootimg from the skales package
+```
+$ cd ~/dev
+$ wget https://snapshots.linaro.org/96boards/dragonboard410c/linaro/debian/latest/initrd.img-4.14.0-qcomlt-arm64
+$ git clone git://codeaurora.org/quic/kernel/skales
 
-Now you need to build a boot image for the db410c and boot it from fastboot.
+$ ~/dev/skales/dtbTool -o ~/images/dt.img -s 4096 ~/dev/kernel/arch/arm64/boot/dts/qcom/
+
+$ export CMDLINE="root=/dev/mmcblk1p9 rw rootwait console=tty0 console=ttyMSM0,115200n8"
+$ ~/dev/skales/mkbootimg --kernel ~/dev/kernel/arch/arm64/boot/Image \
+               --ramdisk ~/dev/initrd.img-4.14.0-qcomlt-arm64 \
+               --output ~/dev/boot.img \
+               --dt ~dev/dt.img \
+               --pagesize 4096 \
+               --base 0x80000000 \
+               --cmdline "${CMDLINE}";
+```
 
 You also need the apq8016 modem firmware files r1036.1 to get FastRPC support.
 These files are about to released through the QDN. You'll need to replace the files
