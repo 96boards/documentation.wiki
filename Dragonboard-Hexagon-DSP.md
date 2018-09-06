@@ -45,7 +45,7 @@ $ ~/dev/skales/mkbootimg --kernel ~/dev/kernel/arch/arm64/boot/Image \
 ```
 
 # Setup userspace tools on the DragonBoard
-Once booted, the developer image allow you to remotely connect to the DragonBoard through its serial console as root or through ssh. Login is linaro and password is linaro.
+Once booted, the developer image allows you to remotely connect to the DragonBoard through its serial console as root or through ssh using credentials linaro/linaro.
 
 ## Build and install qrtr (Qualcomm IPC Router)
 ```
@@ -101,7 +101,7 @@ $ rmtfs &
 
 # Building matrix_multi sample app (On the host)
 
-## Setup a SDK client command line environement:
+## Setup a SDK client command line environment:
 ```
 $ source PATH/TO/HEXAGON/SDK/setup_sdk_env.source
 ```
@@ -125,20 +125,31 @@ DSP: hexagon_Debug_dynamic/ship
 
 Copy the content to the DragonBoard
 ```
-$ scp matrix_multi/UbuntuARM_Debug_aarch64/ship/* root@DUT_IP_ADDR:~/apps
-$ scp matrix_multi/hexagon_Debug_dynamic/ship/* root@DUT_IP_ADDR:~/dsp
+$ ssh linaro@DB_IP_ADDR mkdir /home/linaro/apps /home/linaro/dsp
+$ scp matrix_multi/UbuntuARM_Debug_aarch64/ship/* linaro@DB_IP_ADDR:~/apps
+$ scp matrix_multi/hexagon_Debug_dynamic/ship/* linaro@DB_IP_ADDR:~/dsp
+```
+
+Log into the DragonBoard (directly as root if possible)
+```
+$ ssh linaro@DB_IP_ADDR
+DB$ sudo su
+DB$ qrtr-cfg 1
+DB$ qrtr-ns
+DB$ rmtfs &
 ```
 
 Once you've configured qrtr and launched rmtfs you should be able to run the matrix_multi demo.
 On the DUT, set the library path to the apps and dsp folder you copied the sample before earlier:
 ```
-$ export ADSP_LIBRARY_PATH=~/dsp
-$ export LD_LIBRARY_PATH=~/apps
+DB$ export ADSP_LIBRARY_PATH=/home/linaro/dsp
+DB$ export LD_LIBRARY_PATH=/home/linaro/apps
 ```
 
 Now you're ready to run the example.
 ```
-$ cd ~/apps
-$ ./matrix_multi 0 10
+DB$ cd /home/linaro/apps
+DB$ ./matrix_multi 0 10
+```
 
 The matrix_multi example calculates the resulting matrix of multiplying two size x size matrices A and B, where A is a transposing matrix with a single 1 in each column and row and B has random values between 0..size-1 where size is the second parameter passed to the application. Pass 0 as first parameter to execute the multiplication on the remote DSP. pass 1 to execute it on the application processor.
