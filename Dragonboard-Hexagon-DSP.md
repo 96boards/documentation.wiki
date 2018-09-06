@@ -15,7 +15,7 @@ Let's say your working directory is ~/dev.
 
 To compile the Linux kernel you'll need the [Linaro toolchain](https://releases.linaro.org/components/toolchain/binaries/latest/aarch64-linux-gnu/). Simply decompress the archive in ~/dev.
 
-This kernel tree with FastRPC support is available [here](https://git.linaro.org/people/thierry.escande/kernel.git/log/?h=wip/fastrpc-db410c).
+A v4.18 kernel tree with FastRPC support is available [here](https://git.linaro.org/people/thierry.escande/kernel.git/log/?h=wip/fastrpc-db410c) and can be cloned with the following commands:
 
 ```
 $ cd ~/dev
@@ -26,7 +26,26 @@ $ cd kernel
 $ make defconfig
 $ make
 ```
-Now you need to build a boot image for the db410c and boot it from fastboot. You'll need a few more tools to get such a boot image. These are dbtool and mkbootimg from the skales package
+You have to copy the modules to the DragonBoard root filesystem. Depending on how you're booting your device it might be easy or a bit more complex.
+
+If the rootfs is located on the internal eMMC you have to install the modules somewhere on the host hard drive:
+```
+$ make INSTALL_MOD_PATH=~/dev modules_install 
+```
+The developer image allows you to remotely connect to the DragonBoard through ssh using credentials linaro/linaro. You can copy the modules to the DragonBoard using scp:
+```
+$ scp -r ~/dev/lib/modules linaro@DB_IP_ADDR:~/dev
+```
+Then ssh to the DragonBoard and move the modules folder:
+```
+$ ssh linaro@DB_IP_ADDR
+DB $ sudo mv ~/dev/modules/* /lib/modules
+```
+It is easier if you boot directly from the SD. Simply mount the SD card on your host system and install the modules directly to the SD card by passing the rootfs mount point.
+```
+$ make INSTALL_MOD_PATH=/PATH/TO/MOUNTED/ROOTFS/ modules_install
+```
+Now you need to build a boot image for the db410c and boot it using fastboot. You'll need a few more tools to build the boot image. These are dbtool and mkbootimg from the skales package
 ```
 $ cd ~/dev
 $ wget https://snapshots.linaro.org/96boards/dragonboard410c/linaro/debian/latest/initrd.img-4.14.0-qcomlt-arm64
@@ -45,7 +64,7 @@ $ ~/dev/skales/mkbootimg --kernel ~/dev/kernel/arch/arm64/boot/Image \
 ```
 
 # Setup userspace tools on the DragonBoard
-Once booted, the developer image allows you to remotely connect to the DragonBoard through its serial console as root or through ssh using credentials linaro/linaro.
+The easiest way is to do so on the DragonBoard itself. The next steps take place on the board through an ssh conection (again credentials are linaro/linaro)
 
 ## Build and install qrtr (Qualcomm IPC Router)
 ```
@@ -91,13 +110,7 @@ $ dd if=/dev/zero of=/boot/modem_fs2 bs=1572864 count=1
 $ dd if=/dev/zero of=/boot/modem_fsc bs=1024 count=1
 $ dd if=/dev/zero of=/boot/modem_fsg bs=1572864 count=1
 ```
-
-## You can now configure the IPC router and Remote FS
-```
-$ qrtr-cfg 1
-$ qrtr-ns
-$ rmtfs &
-```
+If the above files were already present you'll need to reboot the board so the modem is correctly initialized.
 
 # Building matrix_multi sample app (On the host)
 
@@ -110,7 +123,7 @@ $ source PATH/TO/HEXAGON/SDK/setup_sdk_env.source
 $ cd ~
 $ git clone https://git.linaro.org/people/thierry.escande/matrix_multi.git
 ```
-## Then build it
+## Build matrix_multi demo
 ```
 $ cd matrix_multi
 $ make tree V=UbuntuARM_Debug_aarch64
@@ -130,7 +143,7 @@ $ scp matrix_multi/UbuntuARM_Debug_aarch64/ship/* linaro@DB_IP_ADDR:~/apps
 $ scp matrix_multi/hexagon_Debug_dynamic/ship/* linaro@DB_IP_ADDR:~/dsp
 ```
 
-Log into the DragonBoard (directly as root if possible)
+Log into the DragonBoard and configure the IPC router and Remote FS
 ```
 $ ssh linaro@DB_IP_ADDR
 DB$ sudo su
@@ -152,4 +165,4 @@ DB$ cd /home/linaro/apps
 DB$ ./matrix_multi 0 10
 ```
 
-The matrix_multi example calculates the resulting matrix of multiplying two size x size matrices A and B, where A is a transposing matrix with a single 1 in each column and row and B has random values between 0..size-1 where size is the second parameter passed to the application. Pass 0 as first parameter to execute the multiplication on the remote DSP. pass 1 to execute it on the application processor.
+The matrix_multi example calculates the resulting matrix of multiplying two size x size matrices A and B, where A is a transposing matrix with a single 1 in each column and row and B has random values between 0..size-1 where size is the second parameter passed to the application. Pass 0 as first parameter to execute the multiplication on the remote DSP. Pass 1 to execute it on the application processor.
