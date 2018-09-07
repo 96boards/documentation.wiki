@@ -32,7 +32,13 @@ If the rootfs is located on the internal eMMC you have to install the modules so
 ```
 $ make INSTALL_MOD_PATH=~/dev modules_install 
 ```
-The developer image allows you to remotely connect to the DragonBoard through ssh using credentials linaro/linaro. You can copy the modules to the DragonBoard using scp:
+The developer image allows you to remotely connect to the DragonBoard through ssh using credentials linaro/linaro. You can copy the modules to the DragonBoard using scp.
+
+First you need to delete the source and build symlink in the modules folder as scp will follow them and copy the build and source tree to the DragonBoard.
+```
+$ find ~/dev/lib/modules -type l -print -delete
+```
+It's now safe to copy the entire folder to the board rootfs:
 ```
 $ scp -r ~/dev/lib/modules linaro@DB_IP_ADDR:~/dev
 ```
