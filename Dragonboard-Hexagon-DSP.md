@@ -68,11 +68,12 @@ $ ~/dev/skales/mkbootimg --kernel ~/dev/kernel/arch/arm64/boot/Image \
                --base 0x80000000 \
                --cmdline "${CMDLINE}";
 ```
+In this example, the rootfs is located on the DragonBoard eMMC. If your rootfs is located on the SD card you can specify 'root=/dev/mmcblk1p9' in the CMDLINE variable above.
+
 No you have a nice boot image. Boot the DragonBoard in fastboot mode by pressing the vol- button while powering it up. Boot the board with the following command
 ```
 $ fastboot boot ~/dev/boot.img
 ```
-
 # Setup userspace tools on the DragonBoard
 The easiest way is to do so on the DragonBoard itself. The next steps take place on the board through an ssh conection (again credentials are linaro/linaro)
 
