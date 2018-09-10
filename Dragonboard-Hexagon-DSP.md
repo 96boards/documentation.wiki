@@ -75,15 +75,16 @@ No you have a nice boot image. Boot the DragonBoard in fastboot mode by pressing
 $ fastboot boot ~/dev/boot.img
 ```
 # Setup userspace tools on the DragonBoard
+
+## Install using apt
 The easiest way is to install them through apt. If you're running a Debian image obtained from the 96boards website as described above, simply install them on the DragonBoard using apt:
 ```
 $ sudo apt update
 $ sudo apt install rmtfs qrtr libqrtr1
 ```
 
-You can also compile these tools from sources.
-
-## Build and install qrtr (Qualcomm IPC Router)
+## Compile from sources
+### Build and install qrtr (Qualcomm IPC Router)
 ```
 $ cd ~
 $ git clone https://github.com/andersson/qrtr.git
@@ -92,7 +93,7 @@ $ make
 $ sudo make install
 ```
 
-## Build and install qmic (QMI IDL compiler)
+### Build and install qmic (QMI IDL compiler)
 ```
 $ cd ~
 $ git clone https://github.com/andersson/qmic.git
@@ -101,7 +102,7 @@ $ make
 $ sudo make install
 ```
 
-## Build and install rmtfs (Qualcomm Remote Filesystem Service)
+### Build and install rmtfs (Qualcomm Remote Filesystem Service)
 ```
 $ cd ~
 $ git clone https://github.com/andersson/rmtfs.git
@@ -110,7 +111,7 @@ $ make
 $ sudo make install
 ```
 
-## Build the libadsprpc.so library from imm/sources:
+### Build the libadsprpc.so library from imm/sources:
 ```
 $ cd ~
 $ git clone -b IMM.LE.1.0 https://source.codeaurora.org/quic/imm/imm/sources
@@ -120,7 +121,7 @@ $ sudo cp ./libadsprpc.so /usr/local/lib/
 $ sudo ldconfig
 ```
 
-## If needed, create the files that rmtfs provides to the modem:
+### If needed, create the files that rmtfs provides to the modem:
 ```
 $ dd if=/dev/zero of=/boot/modem_fs1 bs=1572864 count=1
 $ dd if=/dev/zero of=/boot/modem_fs2 bs=1572864 count=1
@@ -129,7 +130,7 @@ $ dd if=/dev/zero of=/boot/modem_fsg bs=1572864 count=1
 ```
 If the above files were not already present you'll need to reboot the board so the modem is correctly initialized.
 
-## Finally configure the IPC router and Remote FS
+### Finally configure the IPC router and Remote FS
 You'll have to do so after each boot of your Dragonboard. The Debian packages of these tools already take care of that for your and are started through systemd scripts.
 ```
 $ sudo su
