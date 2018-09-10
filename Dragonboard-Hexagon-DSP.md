@@ -75,7 +75,13 @@ No you have a nice boot image. Boot the DragonBoard in fastboot mode by pressing
 $ fastboot boot ~/dev/boot.img
 ```
 # Setup userspace tools on the DragonBoard
-The easiest way is to do so on the DragonBoard itself. The next steps take place on the board through an ssh conection (again credentials are linaro/linaro)
+The easiest way is to install them through apt. If you're running a Debian image obtained from the 96boards website as described above, simply install them on the DragonBoard using apt:
+```
+$ sudo apt update
+$ sudo apt install rmtfs qrtr libqrtr1
+```
+
+You can also compile these tools from sources.
 
 ## Build and install qrtr (Qualcomm IPC Router)
 ```
@@ -121,7 +127,16 @@ $ dd if=/dev/zero of=/boot/modem_fs2 bs=1572864 count=1
 $ dd if=/dev/zero of=/boot/modem_fsc bs=1024 count=1
 $ dd if=/dev/zero of=/boot/modem_fsg bs=1572864 count=1
 ```
-If the above files were already present you'll need to reboot the board so the modem is correctly initialized.
+If the above files were not already present you'll need to reboot the board so the modem is correctly initialized.
+
+## Finally configure the IPC router and Remote FS
+You'll have to do so after each boot of your Dragonboard. The Debian packages of these tools already take care of that for your and are started through systemd scripts.
+```
+$ sudo su
+$ qrtr-cfg 1
+$ qrtr-ns
+$ rmtfs &
+```
 
 # Building matrix_multi sample app (On the host)
 
@@ -152,15 +167,6 @@ Copy the content to the DragonBoard
 $ ssh linaro@DB_IP_ADDR mkdir /home/linaro/apps /home/linaro/dsp
 $ scp matrix_multi/UbuntuARM_Debug_aarch64/ship/* linaro@DB_IP_ADDR:~/apps
 $ scp matrix_multi/hexagon_Debug_dynamic/ship/* linaro@DB_IP_ADDR:~/dsp
-```
-
-Log into the DragonBoard and configure the IPC router and Remote FS
-```
-$ ssh linaro@DB_IP_ADDR
-DB$ sudo su
-DB$ qrtr-cfg 1
-DB$ qrtr-ns
-DB$ rmtfs &
 ```
 
 Once you've configured qrtr and launched rmtfs you should be able to run the matrix_multi demo.
