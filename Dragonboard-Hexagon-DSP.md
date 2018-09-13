@@ -32,29 +32,34 @@ This step will select a qaic executable that fits your distribution.
 $ cd /PATH/TO/HEXAGON/SDK/tools/qaic
 $ make
 ```
-This will create a "Linux" sub-folder containing the qaic executable.
+This creates a "Linux" sub-folder containing the qaic executable.
 
 # Linux Kernel
+## Getting the kernel source tree
 A v4.18 kernel tree with FastRPC support is available [here](https://git.linaro.org/people/thierry.escande/kernel.git/log/?h=wip/fastrpc-db410c) and can be cloned with the following commands:
-
 ```
 $ cd ~/dev
 $ git clone -b wip/fastrpc-db410c https://git.linaro.org/people/thierry.escande/kernel.git
+```
+## Compiling the kernel
+```
 $ export ARCH=arm64
 $ export CROSS_COMPILE=~/dev/gcc-linaro-7.3.1-2018.05-x86_64_aarch64-linux-gnu/bin/aarch64-linux-gnu-
-$ cd kernel
+$ cd ~/dev/kernel
 $ make defconfig
 $ make
 ```
+
+## Installing modules
 You have to copy the modules to the DragonBoard root filesystem. Depending on how you're booting your device it might be easy or a bit more complex.
 
 If the rootfs is located on the internal eMMC you have to install the modules somewhere on the host hard drive:
 ```
 $ make INSTALL_MOD_PATH=~/dev modules_install 
 ```
-The developer image allows you to remotely connect to the DragonBoard through ssh using credentials linaro/linaro. You can copy the modules to the DragonBoard using scp.
+The developer image allows you to remotely connect to the DragonBoard through ssh (using the credentials linaro/linaro) and you can copy the modules to the DragonBoard using scp.
 
-First you need to delete the source and build symlink in the modules folder as scp will follow them and copy the build and source tree to the DragonBoard.
+First you need to delete the source and build symlink in the modules folder otherwise scp will follow them and copy the build and source trees to the DragonBoard.
 ```
 $ find ~/dev/lib/modules -type l -print -delete
 ```
@@ -67,20 +72,34 @@ Then ssh to the DragonBoard and move the modules folder:
 $ ssh linaro@DB_IP_ADDR
 DB $ sudo mv ~/dev/modules/* /lib/modules
 ```
+
 It is easier if you boot directly from the SD. Simply mount the SD card on your host system and install the modules directly to the SD card by passing the rootfs mount point.
 ```
 $ make INSTALL_MOD_PATH=/PATH/TO/MOUNTED/ROOTFS/ modules_install
 ```
+
+## Building the boot image
 Now you need to build a boot image for the db410c and boot it using fastboot. You'll need a few more tools to build the boot image. These are dbtool and mkbootimg from the skales package
+#### Download initrd image:
 ```
 $ cd ~/dev
 $ wget https://snapshots.linaro.org/96boards/dragonboard410c/linaro/debian/latest/initrd.img-4.14.0-qcomlt-arm64
+```
+#### Download skales tools
+```
 $ git clone git://codeaurora.org/quic/kernel/skales
-
+```
+#### Compile the DTS
+```
 $ ~/dev/skales/dtbTool -o ~/images/dt.img -s 4096 ~/dev/kernel/arch/arm64/boot/dts/qcom/
-
+```
+#### Specify the kernel command line
+```
 $ export CMDLINE="root=/dev/disk/by-partlabel/rootfs rw rootwait console=tty0 console=ttyMSM0,115200n8"
-
+```
+In this example, the rootfs is located on the DragonBoard eMMC. If your rootfs is located on the SD card you must specify 'root=/dev/mmcblk1p9' in the CMDLINE variable above.
+#### Make the boot.img
+```
 $ ~/dev/skales/mkbootimg --kernel ~/dev/kernel/arch/arm64/boot/Image \
                --ramdisk ~/dev/initrd.img-4.14.0-qcomlt-arm64 \
                --output ~/dev/boot.img \
@@ -89,9 +108,8 @@ $ ~/dev/skales/mkbootimg --kernel ~/dev/kernel/arch/arm64/boot/Image \
                --base 0x80000000 \
                --cmdline "${CMDLINE}";
 ```
-In this example, the rootfs is located on the DragonBoard eMMC. If your rootfs is located on the SD card you can specify 'root=/dev/mmcblk1p9' in the CMDLINE variable above.
-
-No you have a nice boot image. Boot the DragonBoard in fastboot mode by pressing the vol- button while powering it up. Boot the board with the following command:
+#### Boot it!
+Now you have a nice boot image. Boot the DragonBoard in fastboot mode by pressing the vol- button while powering it up. Boot the board with the following command:
 ```
 $ fastboot boot ~/dev/boot.img
 ```
