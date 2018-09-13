@@ -1,10 +1,10 @@
 This page will help you setting up your environment to execute code on the Hexagon DSP on a Dragonboard 410c.
 
 # Setup
-* Linux based host machine
-* DragonBoard 410c running debian. You can get 96boards images [here](https://www.96boards.org/documentation/consumer/dragonboard/dragonboard410c/downloads/debian.md.html). The installation instructions are pretty straightforward and can be found [here](https://www.96boards.org/documentation/consumer/dragonboard/dragonboard410c/installation/)
-* The Hexagon SDK
-* A Linux kernel tree with support for the adsprpc driver
+* Linux based host machine.
+* DragonBoard 410c running debian. You can get 96boards images [here](https://www.96boards.org/documentation/consumer/dragonboard/dragonboard410c/downloads/debian.md.html). The installation instructions are pretty straightforward and can be found [here](https://www.96boards.org/documentation/consumer/dragonboard/dragonboard410c/installation/).
+* The Hexagon SDK.
+* A Linux kernel tree with support for the adsprpc driver.
 * You also need the apq8016 modem firmware files r1036.1 to get FastRPC support. These files are about to released through the QDN. You'll need to replace the files /lib/firmware/modem.* in your stock rootfs with the r1036.1 ones.
 
 # Hexagon SDK
@@ -60,6 +60,7 @@ $ git clone git://codeaurora.org/quic/kernel/skales
 $ ~/dev/skales/dtbTool -o ~/images/dt.img -s 4096 ~/dev/kernel/arch/arm64/boot/dts/qcom/
 
 $ export CMDLINE="root=/dev/disk/by-partlabel/rootfs rw rootwait console=tty0 console=ttyMSM0,115200n8"
+
 $ ~/dev/skales/mkbootimg --kernel ~/dev/kernel/arch/arm64/boot/Image \
                --ramdisk ~/dev/initrd.img-4.14.0-qcomlt-arm64 \
                --output ~/dev/boot.img \
@@ -70,7 +71,7 @@ $ ~/dev/skales/mkbootimg --kernel ~/dev/kernel/arch/arm64/boot/Image \
 ```
 In this example, the rootfs is located on the DragonBoard eMMC. If your rootfs is located on the SD card you can specify 'root=/dev/mmcblk1p9' in the CMDLINE variable above.
 
-No you have a nice boot image. Boot the DragonBoard in fastboot mode by pressing the vol- button while powering it up. Boot the board with the following command
+No you have a nice boot image. Boot the DragonBoard in fastboot mode by pressing the vol- button while powering it up. Boot the board with the following command:
 ```
 $ fastboot boot ~/dev/boot.img
 ```
