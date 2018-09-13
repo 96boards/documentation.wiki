@@ -80,7 +80,7 @@ $ make INSTALL_MOD_PATH=/PATH/TO/MOUNTED/ROOTFS/ modules_install
 
 ## Building the boot image
 Now you need to build a boot image for the db410c and boot it using fastboot. You'll need a few more tools to build the boot image. These are dbtool and mkbootimg from the skales package
-#### Download initrd image:
+#### Download initrd image
 ```
 $ cd ~/dev
 $ wget https://snapshots.linaro.org/96boards/dragonboard410c/linaro/debian/latest/initrd.img-4.14.0-qcomlt-arm64
