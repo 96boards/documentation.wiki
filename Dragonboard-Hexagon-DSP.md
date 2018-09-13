@@ -3,18 +3,38 @@ This page will help you setting up your environment to execute code on the Hexag
 # Setup
 * Linux based host machine.
 * DragonBoard 410c running debian. You can get 96boards images [here](https://www.96boards.org/documentation/consumer/dragonboard/dragonboard410c/downloads/debian.md.html). The installation instructions are pretty straightforward and can be found [here](https://www.96boards.org/documentation/consumer/dragonboard/dragonboard410c/installation/).
+* The Linaro Toolchain.
 * The Hexagon SDK.
 * A Linux kernel tree with support for the adsprpc driver.
 * You also need the apq8016 modem firmware files r1036.1 to get FastRPC support. These files are about to released through the QDN. You'll need to replace the files /lib/firmware/modem.* in your stock rootfs with the r1036.1 ones.
 
+For the purpose of this documentation, let's say your working directory is ~/dev.
+
+# Linaro toolchain
+To compile the Linux kernel and also the Hexagon sample applications you'll need the [aarch64 Linaro toolchain](https://releases.linaro.org/components/toolchain/binaries/latest/aarch64-linux-gnu/). Download the archive named as gcc-linaro-x.y.z-201Y.MM-x86_64_aarch64-linux-gnu.tar.xz and decompress it into your ~/dev folder.
+
 # Hexagon SDK
+## Install the SDK
 You need to install the Hexagon SDK in order to be able to compile the sample application. The SDK can be downloaded [here](https://developer.qualcomm.com/software/hexagon-dsp-sdk/tools). Choose version 3.2 as the latest 3.3 version has trouble to compile the sample applications.
 
+Once installed, you need a couple of extra steps to be able to compile the example.
+## Add the Linaro toolchain to the SDK
+In order to compile the sample applications using the standard Linux target you need to add the Linaro toolchain to the Hexagon SDK.
+
+This is usually done by copying the Linaro toolchain into the SDK tools sub-folder. Creating a symbolic link to the toolchain folder we've already setup is actually enough.
+```
+$ ln -s ~/dev/gcc-linaro-version-date-x86_64_aarch64-linux-gnu /PATH/TO/HEXAGON/SDK/tools/linaro
+```
+
+## Setup the IDL compiler (qaic)
+This step will select a qaic executable that fits your distribution.
+```
+$ cd /PATH/TO/HEXAGON/SDK/tools/qaic
+$ make
+```
+This will create a "Linux" sub-folder containing the qaic executable.
+
 # Linux Kernel
-Let's say your working directory is ~/dev.
-
-To compile the Linux kernel you'll need the [Linaro toolchain](https://releases.linaro.org/components/toolchain/binaries/latest/aarch64-linux-gnu/). Simply decompress the archive in ~/dev.
-
 A v4.18 kernel tree with FastRPC support is available [here](https://git.linaro.org/people/thierry.escande/kernel.git/log/?h=wip/fastrpc-db410c) and can be cloned with the following commands:
 
 ```
