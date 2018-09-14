@@ -20,7 +20,7 @@ You need to install the Hexagon SDK to compile the sample application. The SDK c
 Once installed, you need a couple of extra steps to be able to compile the example.
 
 ## Add the Linaro toolchain to the SDK
-In order to compile the sample applications using the standard Linux target you need to add the Linaro toolchain to the Hexagon SDK.
+In order to compile the sample applications using the standard Linux target you must add the Linaro toolchain to the Hexagon SDK.
 
 This is usually done by copying the Linaro toolchain into the SDK tools sub-folder. Creating a symbolic link to the toolchain folder we've already setup is actually enough.
 ```
@@ -80,13 +80,14 @@ $ make INSTALL_MOD_PATH=/PATH/TO/MOUNTED/ROOTFS/ modules_install
 ```
 
 ## Building the boot image
-Now you need to build a boot image for the db410c and boot it using fastboot. You'll need a few more tools to build the boot image. These are dbtool and mkbootimg from the skales package
+Now you need to build a boot image for the db410c and boot it using fastboot. You'll need a few more tools to build the boot image.
+
 #### Download initrd image
 ```
 $ cd ~/dev
 $ wget https://snapshots.linaro.org/96boards/dragonboard410c/linaro/debian/latest/initrd.img-4.14.0-qcomlt-arm64
 ```
-#### Download skales tools
+#### Download skales tools (dtbTool and mkbootimg)
 ```
 $ git clone git://codeaurora.org/quic/kernel/skales
 ```
@@ -122,7 +123,7 @@ The easiest way is to install them through apt. If you're running a Debian image
 $ sudo apt update
 $ sudo apt install rmtfs qrtr libqrtr1
 ```
-With this packages come the systemd startup script that configure the IPC router and start the remote filesystem service. You can skip the next chapter and [test your environment](#test-your-environment).
+With these packages come the systemd startup script that configure the IPC router and start the remote filesystem service. You can skip the next chapter and [test your environment](#test-your-environment).
 
 ## Compile from sources
 ### Build and install qrtr (Qualcomm IPC Router)
@@ -162,7 +163,7 @@ $ sudo cp ./libadsprpc.so /usr/local/lib/
 $ sudo ldconfig
 ```
 
-### If needed, create the files that rmtfs provides to the modem:
+### If needed, create the files provided to the modem by rmtfs:
 ```
 $ dd if=/dev/zero of=/boot/modem_fs1 bs=1572864 count=1
 $ dd if=/dev/zero of=/boot/modem_fs2 bs=1572864 count=1
@@ -174,10 +175,9 @@ If the above files were not already present you'll need to reboot the board so t
 ### Finally configure the IPC router and Remote FS
 You'll have to do so after each boot of your Dragonboard. The Debian packages of these tools already take care of that for your and are started through systemd scripts.
 ```
-$ sudo su
-$ qrtr-cfg 1
-$ qrtr-ns
-$ rmtfs &
+$ sudo qrtr-cfg 1
+$ sudo qrtr-ns
+$ sudo rmtfs &
 ```
 ## Test your environment
 You can test that everything works correctly by using the getserial tool from the Hexagon SDK. This tool queries the remote DSP serial number and prints it.
@@ -199,18 +199,18 @@ Serial Num : 0xe2afec0
 ####################Serial number (see above)###########################
 ```
 If it's not the case, please check:
-* your kernel has support for the adsprpc driver (CONFIG_MSM_ADSPRPC=y)
+* Your kernel has support for the adsprpc driver (CONFIG_MSM_ADSPRPC=y)
 * Modem firmware files r1036.1 are installed in /lib/firmware on the DragonBoard
 
 # Building matrix_multi sample app (On the host)
 
 ## Setup a SDK client command line environment:
 ```
-$ source PATH/TO/HEXAGON/SDK/setup_sdk_env.source
+$ source /PATH/TO/HEXAGON/SDK/setup_sdk_env.source
 ```
 ## Get the matrix multiplication demo source code
 ```
-$ cd ~
+$ cd ~/dev
 $ git clone https://git.linaro.org/people/thierry.escande/matrix_multi.git
 ```
 ## Build matrix_multi demo
@@ -226,24 +226,24 @@ APPS: UbuntuARM_Debug_aarch64/ship
 DSP: hexagon_Debug_dynamic/ship
 ```
 
-Copy the content to the DragonBoard
+Copy the content to the DragonBoard:
 ```
 $ ssh linaro@DB_IP_ADDR mkdir /home/linaro/apps /home/linaro/dsp
 $ scp matrix_multi/UbuntuARM_Debug_aarch64/ship/* linaro@DB_IP_ADDR:~/apps
 $ scp matrix_multi/hexagon_Debug_dynamic/ship/* linaro@DB_IP_ADDR:~/dsp
 ```
 
-Once you've configured qrtr and launched rmtfs you should be able to run the matrix_multi demo.
-On the DUT, set the library path to the apps and dsp folder you copied the sample before earlier:
+ssh to the DragonBoard and set the library path to the apps and dsp folders:
 ```
-DB$ export ADSP_LIBRARY_PATH=/home/linaro/dsp
-DB$ export LD_LIBRARY_PATH=/home/linaro/apps
+$ sudo su
+$ export ADSP_LIBRARY_PATH=/home/linaro/dsp
+$ export LD_LIBRARY_PATH=/home/linaro/apps
 ```
 
-Now you're ready to run the example.
+Now you're ready to run the example:
 ```
-DB$ cd /home/linaro/apps
-DB$ ./matrix_multi 0 10
+$ cd /home/linaro/apps
+$ ./matrix_multi 0 10
 ```
 
 The matrix_multi example calculates the resulting matrix of multiplying two size x size matrices A and B, where A is a transposing matrix with a single 1 in each column and row and B has random values between 0..size-1 where size is the second parameter passed to the application. Pass 0 as first parameter to execute the multiplication on the remote DSP. Pass 1 to execute it on the application processor.
