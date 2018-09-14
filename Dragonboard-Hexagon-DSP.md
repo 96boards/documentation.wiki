@@ -6,7 +6,7 @@ This page will help you setting up your environment to execute code on the Hexag
 * The Linaro Toolchain.
 * The Hexagon SDK.
 * A Linux kernel tree with support for the adsprpc driver.
-* You also need the apq8016 modem firmware files r1036.1 to get FastRPC support. These files are about to released through the QDN. You'll need to replace the files /lib/firmware/modem.* in your stock rootfs with the r1036.1 ones.
+* You also need the apq8016 modem firmware files r1036.1 to get FastRPC support. These files are about to be released through the [Qualcomm Developer Network](https://developer.qualcomm.com/hardware/dragonboard-410c). You'll need to replace the files /lib/firmware/modem.* in your stock rootfs with the r1036.1 ones.
 
 For the purpose of this documentation, let's say your working directory is ~/dev.
 
@@ -15,9 +15,10 @@ To compile the Linux kernel and also the Hexagon sample applications you'll need
 
 # Hexagon SDK
 ## Install the SDK
-You need to install the Hexagon SDK in order to be able to compile the sample application. The SDK can be downloaded [here](https://developer.qualcomm.com/software/hexagon-dsp-sdk/tools). Choose version 3.2 as the latest 3.3 version has trouble to compile the sample applications.
+You need to install the Hexagon SDK to compile the sample application. The SDK can be downloaded [here](https://developer.qualcomm.com/software/hexagon-dsp-sdk/tools). Choose version 3.2 as the latest version 3.3 has trouble to compile the sample applications.
 
 Once installed, you need a couple of extra steps to be able to compile the example.
+
 ## Add the Linaro toolchain to the SDK
 In order to compile the sample applications using the standard Linux target you need to add the Linaro toolchain to the Hexagon SDK.
 
@@ -59,7 +60,7 @@ $ make INSTALL_MOD_PATH=~/dev modules_install
 ```
 The developer image allows you to remotely connect to the DragonBoard through ssh (using the credentials linaro/linaro) and you can copy the modules to the DragonBoard using scp.
 
-First you need to delete the source and build symlink in the modules folder otherwise scp will follow them and copy the build and source trees to the DragonBoard.
+First you need to delete the source and build symlinks in the modules folder (otherwise scp will follow them and copy the build and source trees to the DragonBoard).
 ```
 $ find ~/dev/lib/modules -type l -print -delete
 ```
@@ -121,6 +122,7 @@ The easiest way is to install them through apt. If you're running a Debian image
 $ sudo apt update
 $ sudo apt install rmtfs qrtr libqrtr1
 ```
+With this packages come the systemd startup script that configure the IPC router and start the remote filesystem service. You can skip the next chapter and [test your environment](#test-your-environment).
 
 ## Compile from sources
 ### Build and install qrtr (Qualcomm IPC Router)
@@ -177,6 +179,28 @@ $ qrtr-cfg 1
 $ qrtr-ns
 $ rmtfs &
 ```
+## Test your environment
+You can test that everything works correctly by using the getserial tool from the Hexagon SDK. This tool queries the remote DSP serial number and prints it.
+
+Fisrt copy the executable to the DragonBoard:
+```
+$ scp /PATH/TO/HEXAGON/SDK/tools/elfsigner/getserial/UbuntuARM_Release_aarch64/getserial linaro@DB_IP_ADDR:~/dev
+```
+And execute it:
+```
+$ ssh linaro@DB_IP_ADDR sudo /home/linaro/dev/getserial
+```
+If everything works correctly you should get something like:
+```
+####################Serial number (see below)###########################
+
+Serial Num : 0xe2afec0
+
+####################Serial number (see above)###########################
+```
+If it's not the case, please check:
+* your kernel has support for the adsprpc driver (CONFIG_MSM_ADSPRPC=y)
+* Modem firmware files r1036.1 are installed in /lib/firmware on the DragonBoard
 
 # Building matrix_multi sample app (On the host)
 
