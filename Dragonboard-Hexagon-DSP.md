@@ -115,6 +115,17 @@ Now you have a nice boot image. Boot the DragonBoard in fastboot mode by pressin
 ```
 $ fastboot boot ~/dev/boot.img
 ```
+# Build the libadsprpc.so library from imm/sources:
+ssh to the DragonBoard, clone, compile, and install the userspace library used to communicate with the adsprpc driver.
+```
+$ cd ~
+$ git clone -b IMM.LE.1.0 https://source.codeaurora.org/quic/imm/imm/sources
+$ cd sources/adsrpc
+$ make
+$ sudo cp ./libadsprpc.so /usr/local/lib/
+$ sudo ldconfig
+```
+
 # Setup userspace tools on the DragonBoard
 
 ## Install using apt
@@ -152,17 +163,6 @@ $ cd rmtfs
 $ make
 $ sudo make install
 ```
-
-### Build the libadsprpc.so library from imm/sources:
-```
-$ cd ~
-$ git clone -b IMM.LE.1.0 https://source.codeaurora.org/quic/imm/imm/sources
-$ cd sources/adsrpc
-$ make
-$ sudo cp ./libadsprpc.so /usr/local/lib/
-$ sudo ldconfig
-```
-
 ### If needed, create the files provided to the modem by rmtfs:
 ```
 $ dd if=/dev/zero of=/boot/modem_fs1 bs=1572864 count=1
