@@ -163,7 +163,12 @@ GPIO3-1 | Link 5-6 | open
 
 * turn on HiKey board
 
-Note: UEFI may report "Fail to start BootNext" if you have an SD card installed, see [Boot Sequence](#boot-sequence) for more information. 
+## Hotkey in UEFI
+* When prompt '.' is displayed on console, user could input hotkey from serial console.
+  a. If hotkey 'f' is pressed, run fastboot mode.
+  b. If hotkey 'Enter' is pressed, load kernel or GRUB from storage device.
+  c. If hotkey 'Esc' is pressed, load boot manager menu. The menu can't be displayed well on minicom, So recommend to use telnet instead.
+
 
 ## Run Fastboot from UEFI
 * make sure that jumper of pin5-pin6 on J15 are connected
@@ -197,7 +202,6 @@ sudo apt-get install android-tools-fastboot
 ```shell
 $ sudo fastboot flash ptable ptable-linux.img
 $ sudo fastboot flash fastboot fip.bin  
-$ sudo fastboot flash nvme nvme.img  
 $ sudo fastboot flash boot boot-fat.uefi.img  
 $ sudo fastboot flash system system.img  
 $ sudo fastboot flash cache cache.img  
