@@ -6,11 +6,8 @@
     * [Install from prebuilt binaries](#install-from-prebuilt-binaries)
     * [Source code](#source-code)
     * [Build instructions](#build-instructions)
-      * [Install custom toolchain(s)](#install-custom-toolchains)
       * [Get the source code](#get-the-source-code)
       * [Build UEFI for HiKey](#build-uefi-for-hikey)
-      * [Create or modify menu entry in GRUB](#create-or-modify-menu-entry-in-grub)
-      * [EFI boot partition (boot-fat.uefi.img)](#efi-boot-partition-boot-fatuefiimg)
     * [Flash binaries to eMMC <a name="user-content-flash-emmc"></a> ](#flash-binaries-to-emmc-)
     * [Run Fastboot from UEFI](#run-fastboot-from-uefi)
       * [Boot Sequence](#boot-sequence)
@@ -274,7 +271,7 @@ GPIO3-1 | Link 5-6 | open
 * Generate new serial number
 ```shell
 # In recovery mode, we need to input this command to run initial program with fastboot protocol.
-$sudo python hisi-idt.py --img1=l-loader.bin
+$sudo python hisi-idt.py --img1=recovery.bin
 # Change serial number by custom fastboot command.
 $sudo fastboot oem serialno
 ```
