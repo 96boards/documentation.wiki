@@ -30,12 +30,13 @@ The following binaries are required:
 
 ## Install from prebuilt binaries
 
-Latest UEFI snapshot builds are published [here](https://snapshots.linaro.org/96boards/hikey/linaro/uefi-openplatformpkg/latest/). Download the following files:
-* [l-loader.bin](http://builds.96boards.org/snapshots/hikey/linaro/uefi-openplatformpkg/latest/l-loader.bin)
-* [fip.bin](http://builds.96boards.org/snapshots/hikey/linaro/uefi-openplatformpkg/latest/fip.bin)
-* [ptable-linux-4g.img](http://builds.96boards.org/snapshots/hikey/linaro/uefi-openplatformpkg/latest/ptable-linux-4g.img) or [ptable-linux-8g.img](http://builds.96boards.org/snapshots/hikey/linaro/uefi-openplatformpkg/latest/ptable-linux-8g.img)
+Latest UEFI snapshot builds are published [here](https://snapshots.linaro.org/96boards/reference-platform/components/uefi-staging/latest/hikey/). Download the following files:
+* [recovery.bin](https://snapshots.linaro.org/96boards/reference-platform/components/uefi-staging/latest/hikey/release/recovery.bin)
+* [l-loader.bin](https://snapshots.linaro.org/96boards/reference-platform/components/uefi-staging/latest/hikey/release/l-loader.bin)
+* [fip.bin](https://snapshots.linaro.org/96boards/reference-platform/components/uefi-staging/latest/hikey/release/fip.bin)
+* [ptable-linux-4g.img](https://snapshots.linaro.org/96boards/reference-platform/components/uefi-staging/latest/hikey/release/ptable-linux-4g.img) or [ptable-linux-8g.img](https://snapshots.linaro.org/96boards/reference-platform/components/uefi-staging/latest/hikey/release/ptable-linux-8g.img)
 
-Note: Latest UEFI release build is published [here](http://builds.96boards.org/releases/hikey/linaro/binaries/latest/), and you can go to this link to get the prebuilt binaries.
+Note: Latest UEFI release build is published [here](https://snapshots.linaro.org/96boards/reference-platform/components/uefi-staging/latest/hikey/release/), and you can go to this link to get the prebuilt binaries.
 
 Latest Debian snapshot builds are published [here](https://builds.96boards.org/snapshots/hikey/linaro/debian/latest). You can pick a boot partition and an eMMC rootfs:
 * boot-fat.uefi.img.gz
@@ -46,8 +47,9 @@ Latest Debian release build is published [here](https://builds.96boards.org/rele
 For example, to download the latest UEFI build and Debian build:
 
 ```shell
-wget https://builds.96boards.org/releases/hikey/linaro/uefi-openplatformpkg/latest/l-loader.bin
-wget https://builds.96boards.org/releases/hikey/linaro/uefi-openplatformpkg/latest/fip.bin
+wget https://snapshots.linaro.org/96boards/reference-platform/components/uefi-staging/latest/hikey/release/recovery.bin
+wget https://snapshots.linaro.org/96boards/reference-platform/components/uefi-staging/latest/hikey/release/l-loader.bin
+wget https://snapshots.linaro.org/96boards/reference-platform/components/uefi-staging/latest/hikey/release/fip.bin
 wget https://builds.96boards.org/releases/hikey/linaro/uefi-openplatformpkg/latest/ptable-linux.img
 wget https://builds.96boards.org/releases/hikey/linaro/debian/latest/boot-fat.uefi.img.gz
 wget https://builds.96boards.org/releases/hikey/linaro/debian/latest/hikey-jessie_developer_YYYYMMDD-XXX-4g.emmc.img.gz (or hikey-jessie_developer_YYYYMMDD-XXX-8g.emmc.img.gz)
@@ -59,125 +61,68 @@ Now skip to the [Flash binaries to eMMC](#flash-emmc) section.
 ## Source code
 
 The source code is available from:
-* [l-loader](https://github.com/96boards/l-loader)
-* [ARM Trusted Firmware](https://github.com/96boards-hikey/arm-trusted-firmware)
-* [EDK II (UEFI)](https://github.com/96boards/edk2)
+* [l-loader](https://github.com/96boards-hikey/l-loader)
+* [ARM Trusted Firmware](https://github.com/ARM-software/arm-trusted-firmware)
+* [EDK II (UEFI)](https://github.com/96boards-hikey/edk2)
 * (Optional) [OP-TEE] (https://github.com/OP-TEE/optee_os)
 
 ## Build instructions
 
 Prerequisites:
-* GCC 4.8 or 4.9 - cross-toolchain for Aarch64 available in your PATH. [Linaro GCC 4.9-2015.02](http://releases.linaro.org/archive/15.02/components/toolchain/binaries/aarch64-linux-gnu/gcc-linaro-4.9-2015.02-3-x86_64_aarch64-linux-gnu.tar.xz) is used in the build instructions.
-* GCC cross-toolchain for gnueabihf available in your PATH. [Linaro GCC 4.9-2015.02](http://releases.linaro.org/archive/15.02/components/toolchain/binaries/arm-linux-gnueabihf/gcc-linaro-4.9-2015.02-3-x86_64_arm-linux-gnueabihf.tar.xz) is used in the build instructions.
+* GCC 7.1 - cross-toolchain for Aarch64 available in your PATH. [Linaro GCC 7.1-2017.08](https://releases.linaro.org/components/toolchain/binaries/7.1-2017.08/aarch64-linux-gnu/gcc-linaro-7.1.1-2017.08-x86_64_aarch64-linux-gnu.tar.xz) is used in the build instructions.
+* GCC cross-toolchain for gnueabihf available in your PATH. [Linaro GCC 4.9-2015.02](https://releases.linaro.org/components/toolchain/binaries/4.9-2016.02/arm-linux-gnueabihf/gcc-linaro-4.9-2016.02-x86_64_arm-linux-gnueabihf.tar.xz) is used in the build instructions.
 * GPT fdisk (gdisk package from your favorite distribution).
-
-### Install custom toolchain(s)
-
-```shell
-mkdir arm-tc arm64-tc
-tar --strip-components=1 -C ${PWD}/arm-tc -xf gcc-linaro-4.9-*-x86_64_aarch64-linux-gnu.tar.xz
-tar --strip-components=1 -C ${PWD}/arm64-tc -xf gcc-linaro-4.9-*-x86_64_arm-linux-gnueabihf.tar.xz
-export PATH="${PWD}/arm-tc/bin:${PWD}/arm64-tc/bin:$PATH"
-```
 
 ### Get the source code
 
 ```shell
-UEFI_TOOLS_GIT_URL=https://git.linaro.org/uefi/uefi-tools.git
-UEFI_TOOLS_GIT_BRANCH=master
-EDK2_GIT_URL=https://github.com/96boards-hikey/edk2.git
-EDK2_GIT_VERSION="origin/hikey-aosp"
-ATF_GIT_URL=https://github.com/96boards-hikey/arm-trusted-firmware.git
-ATF_GIT_VERSION="origin/hikey"
-OPEN_PLATFORM_PKG_GIT_URL=https://github.com/96boards-hikey/OpenPlatformPkg.git
-OPEN_PLATFORM_PKG_GIT_BRANCH=hikey-aosp
-OPTEE_OS_GIT_URL=https://github.com/OP-TEE/optee_os.git
-OPTEE_GIT_VERSION=master
-
-export AARCH64_TOOLCHAIN=GCC49
-
-git clone https://github.com/96boards-hikey/l-loader.git
-git clone -b $UEFI_TOOLS_GIT_BRANCH $UEFI_TOOLS_GIT_URL uefi-tools
-
-git clone $EDK2_GIT_URL edk2
-cd edk2
-git checkout -b stable-baseline $EDK2_GIT_VERSION
-cd ..
-
-git clone -b $OPEN_PLATFORM_PKG_GIT_BRANCH $OPEN_PLATFORM_PKG_GIT_URL OpenPlatformPkg
-
-cd edk2
-rm -rf OpenPlatformPkg
-ln -s ../OpenPlatformPkg
-cd ..
-
-git clone $ATF_GIT_URL arm-trusted-firmware
-cd arm-trusted-firmware
-git checkout -b stable-baseline $ATF_GIT_VERSION
-cd ..
-
-git clone $OPTEE_OS_GIT_URL optee_os
-cd optee_os
-git checkout -b stable-baseline $OPTEE_GIT_VERSION
-cd ..
+git clone https://github.com/ARM-software/arm-trusted-firmware -b integration
+git clone https://github.com/96boards-hikey/edk2 -b testing/hikey960_v2.5
+git clone https://github.com/96boards-hikey/OpenPlatformPkg -b testing/hikey960_v1.3.4
+git clone https://github.com/96boards-hikey/l-loader -b testing/hikey960_v1.2 
+git clone https://git.linaro.org/uefi/uefi-tools
+git clone https://github.com/96boards-hikey/atf-fastboot
+git clone https://github.com/OP-TEE/optee_os
 ```
 
 ### Build UEFI for HiKey
 
+Refer to build_uefi.sh in l-loader git repository.
+
+The files fip.bin, l-loader.bin, recovery.bin and ptable-linux.img are now built. All the image files are in $BUILD/l-loader directory.
+
+### Setup Console
+
+Install ser2net. Use telnet as the console since UEFI will output window that fails to display in minicom.
 ```shell
-export EDK2_DIR=${PWD}/edk2
-export ATF_DIR=${PWD}/arm-trusted-firmware
-export OPTEE_OS_DIR=${PWD}/optee_os
-export UEFI_TOOLS_DIR=${PWD}/uefi-tools
-
-cd ${EDK2_DIR}
-bash -x ${UEFI_TOOLS_DIR}/uefi-build.sh -T GCC49 -b RELEASE -a ${ATF_DIR} -s ${OPTEE_OS_DIR} hikey
-
-# To use UART0 instead of UART3 as the console, uncomment the appropriate line(s) in
-# ${UEFI_TOOLS_DIR}/platforms.config before running the command above.
-
-cd ../l-loader
-ln -s ${EDK2_DIR}/Build/HiKey/RELEASE_GCC49/FV/bl1.bin
-ln -s ${EDK2_DIR}/Build/HiKey/RELEASE_GCC49/FV/fip.bin
-make # requires sudo for creating the partition tables
+$sudo apt-get install ser2net
 ```
 
-The files fip.bin, l-loader.bin and ptable-linux.img are now built. All the image files are in $BUILD/l-loader directory. The Fastboot App is at $EDK2_DIR/Build/HiKey/RELEASE_GCC49/AARCH64/AndroidFastbootApp.efi
-
-### Create or modify menu entry in GRUB
-GRUB is the loader to OS. Now both debian and AOSP are booted by GRUB on HiKey. If user wants to create his own kernel, creating a new menu entry is preferred.
-
-grub.cfg is stored in /EFI/BOOT directory of boot partition (boot-fat.uefi.img). Append new entry in grub.cfg. In this case, only custom kernel and dtb file are stored in rootfs. And still use the initrd that are installed in rootfs.
-
+Configure ser2net.
 ```shell
-menuentry 'Custom Kernel' {
-    search.fs_label rootfs root
-    search.fs_label boot esp
-    linux ($esp)/Image console=tty0 console=ttyAMA3,115200 root=/dev/disk/by-partlabel/system rootwait rw efi=noruntime
-    initrd ($root)/boot/initrd.img
-    devicetree ($esp)/hi6220-hikey.dtb
-}
+$sudo vi /etc/ser2net.conf
+```
+Append one line for serial-over-USB in below.
+```shell
+#ser2net.conf
+2004:telnet:0:/dev/ttyUSB0:115200 8DATABITS NONE 1STOPBIT banner
 ```
 
-User can also store custom kernel & dtb file into rootfs. Just update grub.cfg according to the change.
-
-Since boot partition could be mounted after system boot, user could edit grub.cfg directly. Or user could unpack boot-fat.uefi.img, edit it and pack again.
-
-### EFI boot partition (boot-fat.uefi.img)
-The boot partition is a 64MB FAT partition. In prebuilt boot partition, there are grubaa64.efi, grub.cfg and fastboot.efi. Kernel, initrd and dtb files are stored in rootfs (partition 9 in eMMC).
-
-If user wants to create his own boot partition, it's better to be based on prebuilt boot-fat.uefi.img. See Getting Started instructions for more information on building the kernel. See GRUB section for more information on creating new entry in grub.cfg.
+Start ser2net
 ```shell
-$ mkdir -p boot-fat
-$ sudo mount -o loop,rw,sync boot-fat.uefi.img boot-fat
-# command to copy custom kernel & dtb file into boot-fat
-$ sync
-$ sudo umount boot-fat.uefi.img
+$sudo killall ser2net
+$sudo ser2net -u
 ```
+
+Open the console.
+```shell
+$telnet localhost 2004
+```
+And you could open the console remotely, too.
 
 ## Flash binaries to eMMC <a name="flash-emmc"></a>
 
-The flashing process requires to be in **recovery mode** if user wants to update l-loader.bin.
+The flashing process requires to be in **recovery mode** if user wants to update firmware.
 
 * turn off HiKey board
 * connect debug UART on HiKey to PC (used to monitor debug status)
@@ -189,22 +134,25 @@ Auto Power up | Link 1-2 | closed
 Boot Select | Link 3-4 | closed
 GPIO3-1 | Link 5-6 | open
 
+* remove the modemmanager package.
+```shell
+$sudo apt-get purge modemmanager
+```
 * connect HiKey Micro-USB to PC with USB cable
 * turn on HiKey board
 * on serial console, you should see some debug message (NULL packet)
 * run [HiKey recovery tool](https://raw.githubusercontent.com/96boards/burn-boot/master/hisi-idt.py) to flash l-loader.bin (Note: if the serial port recorded in hisi-idt.py isn't available, adjust the command line below by manually setting the serial port with "-d /dev/ttyUSBx" where x is usually the last serial port reported by "dmesg" command)
 ```shell
-$ sudo python hisi-idt.py --img1=l-loader.bin
+$ sudo python hisi-idt.py -d /dev/ttyUSB1 --img1 recovery.bin
 ```
 
 **do not reboot yet**
 * run fastboot commands to flash the images (**order must be respected**)
 ```shell
-$ wget https://builds.96boards.org/releases/hikey/linaro/binaries/latest/nvme.img
 $ sudo fastboot flash ptable ptable-linux.img
+$ sudo fastboot flash loader l-loader.bin
 $ sudo fastboot flash fastboot fip.bin
-$ sudo fastboot flash nvme nvme.img
-$ sudo fastboot flash boot boot-fat.uefi.img
+$ sudo fastboot flash boot boot.img
 $ sudo fastboot flash system hikey-jessie_alip_2015MMDD-nnn.emmc.img
 ```
 * turn off HiKey board
