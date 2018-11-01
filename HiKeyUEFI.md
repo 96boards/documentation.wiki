@@ -179,21 +179,6 @@ Auto Power up | Link 1-2 | closed
 Boot Select | Link 3-4 | open
 GPIO3-1 | Link 5-6 | closed
 
-* Or Interrupt the boot by pressing any select
-```shell
-The default boot selection will start in 10 seconds
-[1] fastboot
-[2] boot from eMMC
-[3] boot from SD card
-[4] Shell
-[5] Boot Manager
-Start:
-```
-* At the "Shell>" prompt, type: fastboot
-```shell
-Shell> fastboot
-Android Fastboot mode - version 0.4. Press any key to quit
-```
 * fastboot configuration in host  
 ```shell
 sudo apt-get install android-tools-fastboot
@@ -221,46 +206,7 @@ GPIO3-1 | Link 5-6 | closed
 
 If user input "enter" key directly, bootmenu will be displayed.
 
-* Control Auto Boot
-```shell
-By default, auto boot feature is enabled.
-
-Command to disable auto boot:
-$sudo fastboot oem autoboot 0
-Command to enable auto boot:
-$sudo fastboot oem autoboot 1
-
-```
-
-<a name="section-boot-order"></a>
 HiKey supports booting from both eMMC and microSD card.
-
-### Boot Sequence
-
-If auto boot feature is enabled, a predefined boot entry will be selected
-by default.
-
-```shell
-Boot entries:
-1 -- Android Fastboot App
-2 -- grub on eMMC
-3 -- SD
-```
-
-If SD card is in slot, booting from SD (entry #3) is the highest priority. Otherwise, system will boot from eMMC (entry #2) instead.
-
-If jumper on pin5-6 of J15 is connected, entry #1 is the highest priority instead.
-
-Although booting from SD is higher priority than booting from eMMC (without jumper on pin5-6), user still can change the priority.
-```shell
-$sudo fastboot oem bootdevice [emmc|sd]
-By default, SD card is the boot device. The boot flow is in below.
-    a. If boot device is SD card.
-         1) If SD card is present, boot from SD card.
-         2) If SD card is _not_ present, boot from eMMC.
-    b. If boot device is eMMC.
-         Always boot from eMMC whether SD card is present or not. It's used when SD card is just mass storage device. For this case, people always leave SD card in slot.
-```
 
 ## Set Serial Number in recovery mode
 
