@@ -180,8 +180,8 @@ $ sudo qrtr-ns
 $ sudo rmtfs &
 ```
 ## Boot the remote DSP
-```
 Start the remote DSP through its remoteproc device to load DSP firmware.
+```
 $ sudo sh -c 'echo start > /sys/devices/platform/soc/4080000.hexagon/remoteproc/remoteproc0/state'
 ```
 ## Test your environment
