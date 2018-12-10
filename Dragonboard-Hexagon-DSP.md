@@ -37,10 +37,10 @@ This creates a "Linux" sub-folder containing the qaic executable.
 
 # Linux Kernel
 ## Getting the kernel source tree
-A v4.18 kernel tree with FastRPC support is available [here](https://git.linaro.org/people/thierry.escande/kernel.git/log/?h=wip/fastrpc-db410c) and can be cloned with the following commands:
+A Linux kernel tree with FastRPC support is available [here](https://git.linaro.org/landing-teams/working/qualcomm/kernel.git/log/?h=integration-linux-qcomlt) and can be cloned with the following commands:
 ```
 $ cd ~/dev
-$ git clone -b wip/fastrpc-db410c https://git.linaro.org/people/thierry.escande/kernel.git
+$ git clone -b integration-linux-qcomlt https://git.linaro.org/landing-teams/working/qualcomm/kernel.git
 ```
 ## Compiling the kernel
 ```
@@ -134,7 +134,7 @@ The easiest way is to install them through apt. If you're running a Debian image
 $ sudo apt update
 $ sudo apt install rmtfs qrtr libqrtr1
 ```
-With these packages come the systemd startup script that configure the IPC router and start the remote filesystem service. You can skip the next chapter and [test your environment](#test-your-environment).
+With these packages come the systemd startup script that configure the IPC router and start the remote filesystem service. You can skip the next chapter and [Boot the remote DSP](#boot-the-remote-dsp).
 
 ## Compile from sources
 ### Build and install qrtr (Qualcomm IPC Router)
@@ -178,6 +178,11 @@ You'll have to do so after each boot of your Dragonboard. The Debian packages of
 $ sudo qrtr-cfg 1
 $ sudo qrtr-ns
 $ sudo rmtfs &
+```
+## Boot the remote DSP
+```
+Start the remote DSP through its remoteproc device to load DSP firmware.
+$ sudo sh -c 'echo start > /sys/devices/platform/soc/4080000.hexagon/remoteproc/remoteproc0/state'
 ```
 ## Test your environment
 You can test that everything works correctly by using the getserial tool from the Hexagon SDK. This tool queries the remote DSP serial number and prints it.
