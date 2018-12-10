@@ -119,8 +119,8 @@ $ fastboot boot ~/dev/boot.img
 ssh to the DragonBoard, clone, compile, and install the userspace library used to communicate with the adsprpc driver.
 ```
 $ cd ~
-$ git clone -b IMM.LE.1.0 https://source.codeaurora.org/quic/imm/imm/sources
-$ cd sources/adsrpc
+$ git clone https://git.linaro.org/people/srinivas.kandagatla/libadsprpc.git
+$ cd libadsprpc/adsrpc
 $ make
 $ sudo cp ./libadsprpc.so /usr/local/lib/
 $ sudo ldconfig
