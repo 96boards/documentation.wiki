@@ -115,12 +115,12 @@ Now you have a nice boot image. Boot the DragonBoard in fastboot mode by pressin
 ```
 $ fastboot boot ~/dev/boot.img
 ```
-# Build the libadsprpc.so library from imm/sources:
+# Build the libadsprpc.so library:
 ssh to the DragonBoard, clone, compile, and install the userspace library used to communicate with the adsprpc driver.
 ```
 $ cd ~
 $ git clone https://git.linaro.org/people/srinivas.kandagatla/libadsprpc.git
-$ cd libadsprpc/adsrpc
+$ cd libadsprpc
 $ make
 $ sudo cp ./libadsprpc.so /usr/local/lib/
 $ sudo ldconfig
