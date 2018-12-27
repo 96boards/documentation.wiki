@@ -45,7 +45,7 @@ Note that _pagesize_ must be set as follows:
 
 To create the boot image, you need a ramdisk image. For now it is recommended to download one of the ramdisk image from Linaro builds. For example, for DB820c:
 
-    wget http://builds.96boards.org/snapshots/dragonboard820c/linaro/debian/latest/initrd.img-*
+    wget -O ramdisk.img http://builds.96boards.org/snapshots/dragonboard820c/linaro/debian/latest/initrd.img-*
 
 ### Create the boot image
 
@@ -68,7 +68,7 @@ For the text console add "text" to the end of cmdline:
 Create the boot image:
 
     mkbootimg --kernel ./arch/arm64/boot/Image.gz \
-              --ramdisk initrd.img-* \
+              --ramdisk ramdisk.img \
               --output boot.img \
               --dt dt.img \
               --pagesize <pagesize> \
