@@ -16,10 +16,9 @@ Somewhere, on your machine, install the following tools:
 
 To use this tool you should have the _fdtget_ program. This is commonly distributed as part of the device tree compiler package.
 
-    device-tree-compiler (debian)
+    device-tree-compiler and libfdt-dev (debian)
     dtc (redhat)
     sys-apps/dtc (gentoo)
-
 
 ## Building the boot image
 
@@ -44,7 +43,7 @@ Note that _pagesize_ must be set as follows:
   
 ### Init ramdisk
 
-To create the boot image, you need a ramdisk image. For now it is recommended to download one of the ramdisk image from Linaro builds. For example, for DB410c:
+To create the boot image, you need a ramdisk image. For now it is recommended to download one of the ramdisk image from Linaro builds. For example, for DB820c:
 
     wget http://builds.96boards.org/snapshots/dragonboard820c/linaro/debian/latest/initrd.img-*
 
