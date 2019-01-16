@@ -1,21 +1,24 @@
-This page will help you setting up your environment to execute code on the Hexagon DSP on a Dragonboard 410c.
+This page will help you setting up your environment to execute code on the Hexagon DSP on Dragonboard 410c and 820c.
 
 # Setup
 * Linux based host machine.
-* DragonBoard 410c running debian. You can get 96boards images [here](https://www.96boards.org/documentation/consumer/dragonboard/dragonboard410c/downloads/debian.md.html). The installation instructions are pretty straightforward and can be found [here](https://www.96boards.org/documentation/consumer/dragonboard/dragonboard410c/installation/).
+* DragonBoard 410c or 820c running debian. You can get 96boards images [here](https://www.96boards.org/documentation/consumer/dragonboard/). The installation instructions are pretty straightforward and can be found [here](https://www.96boards.org/documentation/consumer/dragonboard/dragonboard410c/installation/).
 * The Linaro Toolchain.
 * The Hexagon SDK.
 * A Linux kernel tree with support for the adsprpc driver.
-* You also need the apq8016 modem firmware files r1036.1 to get FastRPC support. These files are about to be released through the [Qualcomm Developer Network](https://developer.qualcomm.com/hardware/dragonboard-410c). You'll need to replace the files /lib/firmware/modem.* in your stock rootfs with the r1036.1 ones.
+* For db410c, you need the apq8016 modem firmware files r1036.1 to get FastRPC support. These files are released through the [Qualcomm Developer Network](https://developer.qualcomm.com/hardware/dragonboard-410c). You'll need to replace the files /lib/firmware/modem.* in your stock rootfs with the r1036.1 ones.
+* For db820c, the public archive [linux-board-support-package-r01700.1.zip](https://releases.linaro.org/96boards/dragonboard820c/qualcomm/firmware/) contains the needed adsp firwmares.
 
 For the purpose of this documentation, let's say your working directory is ~/dev.
 
 # Linaro toolchain
 To compile the Linux kernel and also the Hexagon sample applications you'll need the [aarch64 Linaro toolchain](https://releases.linaro.org/components/toolchain/binaries/latest/aarch64-linux-gnu/). Download the archive named as gcc-linaro-x.y.z-201Y.MM-x86_64_aarch64-linux-gnu.tar.xz and decompress it into your ~/dev folder.
 
+Eventually you may add the bin sub-folder of the Linaro toolchain to your $PATH environment variable. This is needed to cross-compile libadsprpc.so if you want to build it from your host.
+
 # Hexagon SDK
 ## Install the SDK
-You need to install the Hexagon SDK to compile the sample application. The SDK can be downloaded [here](https://developer.qualcomm.com/software/hexagon-dsp-sdk/tools). Choose version 3.2 as the latest version 3.3 has trouble to compile the sample applications.
+You need to install the Hexagon SDK to compile the sample application. The SDK can be downloaded [here](https://developer.qualcomm.com/software/hexagon-dsp-sdk/tools). You can choose version 3.4.1.
 
 Once installed, you need a couple of extra steps to be able to compile the example.
 
@@ -48,6 +51,17 @@ $ export ARCH=arm64
 $ export CROSS_COMPILE=~/dev/gcc-linaro-7.3.1-2018.05-x86_64_aarch64-linux-gnu/bin/aarch64-linux-gnu-
 $ cd ~/dev/kernel
 $ make defconfig
+```
+Then use your favorite kernel configuration habit to enable a few more options:
+```
+CONFIG_QCOM_FASTRPC=y (Device Drivers -> Misc devices)
+```
+For db820c you must enable the Qualcomm Asynchronous Packet Router
+```
+CONFIG_QCOM_APR=y (Device Drivers -> SOC (System On Chip) specific Drivers -> Qualcomm SoC drivers)
+```
+Then built it:
+```
 $ make
 ```
 
@@ -115,15 +129,38 @@ Now you have a nice boot image. Boot the DragonBoard in fastboot mode by pressin
 ```
 $ fastboot boot ~/dev/boot.img
 ```
-# Build the libadsprpc.so library:
-ssh to the DragonBoard, clone, compile, and install the userspace library used to communicate with the adsprpc driver.
+# Build the libadsprpc.so library and adsprpcd daemon
+This userspace library is used to communicate with the adsprpc driver. It can be cross-compiled on your host machine or directly on the DragonBoard.
+
+You'll also need to copy it onto the Hexagon SDK so the sample applications use it and not the default stubbed libraries provided by the SDK.
+
+First git clone the repo:
 ```
-$ cd ~
+$ cd ~/dev
 $ git clone https://git.linaro.org/people/srinivas.kandagatla/libadsprpc.git
 $ cd libadsprpc
+```
+Use the gitcompile script to configure it.
+
+Use the --host option if you are cross-compiling (you need the Linaro toolchain in your $PATH).
+```
+$ ./gitcompile [--host=aarch64-linux-gnu]
+```
+Then build and install!
+```
 $ make
-$ sudo cp ./libadsprpc.so /usr/local/lib/
-$ sudo ldconfig
+$ sudo make install
+```
+If you cross-compile from your host machine you obviously need to copy the binaries onto your target device.
+Once built they are located here:
+```
+src/lib/.libs/libadsprpc.so*
+src/utils/.libs/adsprpcd
+```
+# Copy libadsprpc.so to Hexagon SDK
+It's time to hack around with the Hexagon SDK. Copy the library binaries to the SDK for the UbuntuARM target:
+```
+$ cp src/lib/.libs/libadsprpc.so* $HEXAGON_SDK_ROOT/libs/common/remote/ship/UbuntuARM_Debug_aarch64/
 ```
 
 # Setup userspace tools on the DragonBoard
@@ -187,7 +224,11 @@ $ sudo sh -c 'echo start > /sys/devices/platform/soc/4080000.hexagon/remoteproc/
 ## Test your environment
 You can test that everything works correctly by using the getserial tool from the Hexagon SDK. This tool queries the remote DSP serial number and prints it.
 
-Fisrt copy the executable to the DragonBoard:
+On db820c you need to execute the adsprpcd daemon. This daemon is responsible for loading the hexagon code to the DSP.
+```
+$ sudo adsprpcd &
+```
+Then copy the getserial executable to the DragonBoard:
 ```
 $ scp /PATH/TO/HEXAGON/SDK/tools/elfsigner/getserial/UbuntuARM_Release_aarch64/getserial linaro@DB_IP_ADDR:~/dev
 ```
@@ -221,23 +262,28 @@ $ git clone https://git.linaro.org/people/thierry.escande/matrix_multi.git
 ## Build matrix_multi demo
 ```
 $ cd matrix_multi
-$ make tree V=UbuntuARM_Debug_aarch64
-$ make tree V=hexagon_Debug_dynamic
+$ make V=hexagon_Debug_dynamic_toolv82_v60 tree
+$ make V=UbuntuARM_Debug_aarch64 tree
 ```
-
 The resulting binaries will be in the following folders:
 ```
+DSP: hexagon_Debug_dynamic_toolv82_v60/ship
 APPS: UbuntuARM_Debug_aarch64/ship
-DSP: hexagon_Debug_dynamic/ship
 ```
-
 Copy the content to the DragonBoard:
 ```
 $ ssh linaro@DB_IP_ADDR mkdir /home/linaro/apps /home/linaro/dsp
 $ scp matrix_multi/UbuntuARM_Debug_aarch64/ship/* linaro@DB_IP_ADDR:~/apps
-$ scp matrix_multi/hexagon_Debug_dynamic/ship/* linaro@DB_IP_ADDR:~/dsp
 ```
-
+For db410c, copy the DSP library:
+```
+$ scp matrix_multi/hexagon_Debug_dynamic_toolv82_v60/ship/*.so linaro@DB_IP_ADDR:~/dsp
+```
+For db820c, you first need to sign the DSP library and copy it:
+```
+$ python $HEXAGON_SDK_ROOT/tools/elfsigner/elfsigner.py -i ./hexagon_Debug_dynamic_toolv82_v60/ship/libmatrix_multi_skel.so
+$ scp output/*.so linaro@DB_IP_ADDR:~/dsp
+```
 ssh to the DragonBoard and set the library path to the apps and dsp folders:
 ```
 $ sudo su
