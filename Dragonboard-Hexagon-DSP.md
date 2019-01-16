@@ -1,5 +1,15 @@
 This page will help you setting up your environment to execute code on the Hexagon DSP on Dragonboard 410c and 820c.
 
+# Index
+* [Environment Setup](#setup)
+* [Install Linaro Toolchain](#linaro-toolchain)
+* [Install Hexagon SDK](#hexagon-sdk)
+* [Build Linux](#linux-kernel)
+* [Build libadsprpc.so and adsprpcd](#build-the-libadsprpcso-library-and-adsprpcd-daemon)
+* [Copy libadsprpc.so to Hexagon SDK](#copy-libadsprpcso-to-hexagon-sdk)
+* [Setup userspace tools](#setup-userspace-tools-on-the-dragonboard)
+* [Building matrix_multi application](#building-matrix_multi-sample-app-on-the-host)
+
 # Setup
 * Linux based host machine.
 * DragonBoard 410c or 820c running debian. You can get 96boards images [here](https://www.96boards.org/documentation/consumer/dragonboard/). The installation instructions are pretty straightforward and can be found [here](https://www.96boards.org/documentation/consumer/dragonboard/dragonboard410c/installation/).
