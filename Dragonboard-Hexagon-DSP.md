@@ -4,7 +4,7 @@ This page will help you setting up your environment to execute code on the Hexag
 * [Environment Setup](#setup)
 * [Install Linaro Toolchain](#linaro-toolchain)
 * [Install Hexagon SDK](#hexagon-sdk)
-* [Build Linux](#linux-kernel)
+* [Build Kernel](#linux-kernel)
 * [Build libadsprpc.so and adsprpcd](#build-the-libadsprpcso-library-and-adsprpcd-daemon)
 * [Copy libadsprpc.so to Hexagon SDK](#copy-libadsprpcso-to-hexagon-sdk)
 * [Setup userspace tools](#setup-userspace-tools-on-the-dragonboard)
