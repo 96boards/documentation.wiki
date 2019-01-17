@@ -150,7 +150,9 @@ $ cd ~/dev
 $ git clone https://git.linaro.org/people/srinivas.kandagatla/libadsprpc.git
 $ cd libadsprpc
 ```
-Use the gitcompile script to configure it.
+Use the gitcompile script to configure it. So, you must install some tools:
+
+$ sudo apt-get install libtool m4 automake
 
 Use the --host option if you are cross-compiling (you need the Linaro toolchain in your $PATH).
 ```
