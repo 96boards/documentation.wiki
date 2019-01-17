@@ -46,7 +46,7 @@ This step will select a qaic executable that fits your distribution.
 $ cd /PATH/TO/HEXAGON/SDK/tools/qaic
 $ make
 ```
-This creates a "Linux" sub-folder containing the qaic executable.
+This creates the qaic executable in "bin" sub-folder.
 
 # Linux Kernel
 ## Getting the kernel source tree
