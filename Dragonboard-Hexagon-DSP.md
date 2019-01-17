@@ -156,7 +156,7 @@ $ sudo apt-get install libtool m4 automake
 
 Use the --host option if you are cross-compiling (you need the Linaro toolchain in your $PATH).
 ```
-$ ./gitcompile [--host=aarch64-linux-gnu]
+$ ./gitcompile --host=aarch64-linux-gnu
 ```
 Then build and install!
 ```
