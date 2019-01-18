@@ -151,7 +151,7 @@ $ cd ~/dev
 $ git clone https://git.linaro.org/landing-teams/working/qualcomm/libadsprpc.git
 $ cd libadsprpc
 ```
-Use the autogen.sh script to generate the configure script. You may need to install some the autotools first:
+Use the autogen.sh script to generate the configure script. You need to install some programs first:
 ```
 $ sudo apt-get install libtool m4 automake
 $ ./autogen.sh
