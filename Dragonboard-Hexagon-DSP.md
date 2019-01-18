@@ -36,7 +36,7 @@ Once installed, you need a couple of extra steps to be able to compile the examp
 ## Add the Linaro toolchain to the SDK
 In order to compile the sample applications using the standard Linux target you must add the Linaro toolchain to the Hexagon SDK.
 
-This is usually done by copying the Linaro toolchain into the SDK tools sub-folder. Creating a symbolic link to the toolchain folder we've already setup is actually enough.
+This is usually done by copying the Linaro toolchain into the SDK tools sub-folder. Creating a symbolic link to the toolchain folder we've already setup is actually enough. If this symbolic link exist, delete it before. 
 ```
 $ ln -s ~/dev/gcc-linaro-version-date-x86_64_aarch64-linux-gnu /PATH/TO/HEXAGON/SDK/tools/linaro
 ```
