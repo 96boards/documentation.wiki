@@ -244,7 +244,7 @@ On db820c:
 ```
 $ sudo sh -c 'echo start > /sys/devices/platform/adsp-pil/remoteproc/remoteproc0/state'
 ```
-On some systems, the remoteproc device index might not be 0. Adapt the line above consequently (i.e .../remoteproc/remoteproc1/state).
+On some systems, the remoteproc device index might not be 0. Adapt the above line consequently (i.e .../remoteproc/remoteproc1/state).
 
 ## Run getserial
 You can test that everything works correctly by using the getserial tool from the Hexagon SDK. This tool queries the remote DSP serial number and prints it.
