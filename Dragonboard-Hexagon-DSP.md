@@ -147,18 +147,19 @@ You'll also need to copy it onto the Hexagon SDK so the sample applications use 
 First git clone the repo:
 ```
 $ cd ~/dev
-$ git clone https://git.linaro.org/people/srinivas.kandagatla/libadsprpc.git
+$ git clone https://git.linaro.org/landing-teams/working/qualcomm/libadsprpc.git
 $ cd libadsprpc
 ```
-Use the gitcompile script to configure it. So, you must install some tools:
+Use the autogen.sh script to generate the configure script. You may need to install some the autotools first:
 ```
 $ sudo apt-get install libtool m4 automake
+$ ./autogen.sh
 ```
-Use the --host option if you are cross-compiling (you need the Linaro toolchain in your $PATH).
+Execute the configure script. Use the --host option if you are cross-compiling (you need the Linaro toolchain in your $PATH):
 ```
-$ ./gitcompile --host=aarch64-linux-gnu
+$ ./configure --host=aarch64-linux-gnu
 ```
-Then build and install!
+Then build and install:
 ```
 $ make
 $ sudo make install
