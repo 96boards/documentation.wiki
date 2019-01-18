@@ -8,6 +8,7 @@ This page will help you setting up your environment to execute code on the Hexag
 * [Build libadsprpc.so and adsprpcd](#build-the-libadsprpcso-library-and-adsprpcd-daemon)
 * [Copy libadsprpc.so to Hexagon SDK](#copy-libadsprpcso-to-hexagon-sdk)
 * [Setup userspace tools](#setup-userspace-tools-on-the-dragonboard)
+* [Test your setup](#test-your-setup)
 * [Building matrix_multi application](#building-matrix_multi-sample-app-on-the-host)
 
 # Setup
@@ -229,12 +230,23 @@ $ sudo qrtr-cfg 1
 $ sudo qrtr-ns
 $ sudo rmtfs &
 ```
+
+# Test your setup
+
 ## Boot the remote DSP
 Start the remote DSP through its remoteproc device to load DSP firmware.
+
+On db410c:
 ```
 $ sudo sh -c 'echo start > /sys/devices/platform/soc/4080000.hexagon/remoteproc/remoteproc0/state'
 ```
-## Test your environment
+On db820c:
+```
+$ sudo sh -c 'echo start > /sys/devices/platform/adsp-pil/remoteproc/remoteproc0/state'
+```
+On some systems, the remoteproc device index might not be 0. Adapt the line above consequently (i.e .../remoteproc/remoteproc1/state).
+
+## Run getserial
 You can test that everything works correctly by using the getserial tool from the Hexagon SDK. This tool queries the remote DSP serial number and prints it.
 
 On db820c you need to execute the adsprpcd daemon. This daemon is responsible for loading the hexagon code to the DSP.
@@ -258,8 +270,8 @@ Serial Num : 0xe2afec0
 ####################Serial number (see above)###########################
 ```
 If it's not the case, please check:
-* Your kernel has support for the adsprpc driver (CONFIG_MSM_ADSPRPC=y)
-* Modem firmware files r1036.1 are installed in /lib/firmware on the DragonBoard
+* Your kernel has support for the fastrpc driver (CONFIG_QCOM_FASTRPC=y)
+* For db820c, modem firmware files r1036.1 are installed in /lib/firmware on the DragonBoard
 
 # Building matrix_multi sample app (On the host)
 
