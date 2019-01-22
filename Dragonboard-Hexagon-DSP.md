@@ -153,7 +153,7 @@ $ cd libadsprpc
 ```
 Use the autogen.sh script to generate the configure script. You need to install some programs first:
 ```
-$ sudo apt-get install libtool m4 automake
+$ sudo apt-get install libtool m4 automake gcc-aarch64-linux-gnu g++-aarch64-linux-gnu
 $ ./autogen.sh
 ```
 Execute the configure script. Use the --host option if you are cross-compiling (you need the Linaro toolchain in your $PATH):
