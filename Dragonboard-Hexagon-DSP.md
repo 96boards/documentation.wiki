@@ -1,12 +1,12 @@
-This page will help you setting up your environment to execute code on the Hexagon DSP on Dragonboard 410c and 820c.
+This page will help you setting up your environment to execute code on the Hexagon DSP on apq8016 (db410c), apq8096 (db820c), and qcs404. On qcs404 it's possible to the cDSP in addition to the aDSP.
 
 # Index
 * [Environment Setup](#setup)
 * [Install Linaro Toolchain](#linaro-toolchain)
 * [Install Hexagon SDK](#hexagon-sdk)
 * [Build Kernel](#linux-kernel)
-* [Build libadsprpc.so and adsprpcd](#build-the-libadsprpcso-library-and-adsprpcd-daemon)
-* [Copy libadsprpc.so to Hexagon SDK](#copy-libadsprpcso-to-hexagon-sdk)
+* [Build userspace libraries and daemons](#build-userspace-libraries-and-daemons)
+* [Copy libraries to Hexagon SDK](#copy-libraries-to-hexagon-sdk)
 * [Setup userspace tools](#setup-userspace-tools-on-the-dragonboard)
 * [Test your setup](#test-your-setup)
 * [Building matrix_multi application](#building-matrix_multi-sample-app-on-the-host)
@@ -140,7 +140,7 @@ Now you have a nice boot image. Boot the DragonBoard in fastboot mode by pressin
 ```
 $ fastboot boot ~/dev/boot.img
 ```
-# Build the libadsprpc.so library and adsprpcd daemon
+# Build userspace libraries and daemons
 This userspace library is used to communicate with the adsprpc driver. It can be cross-compiled on your host machine or directly on the DragonBoard.
 
 You'll also need to copy it onto the Hexagon SDK so the sample applications use it and not the default stubbed libraries provided by the SDK.
@@ -169,12 +169,15 @@ If you cross-compile from your host machine you obviously need to copy the binar
 Once built they are located here:
 ```
 src/lib/.libs/libadsprpc.so*
+src/lib/.libs/libcdsprpc.so*
 src/utils/.libs/adsprpcd
+src/utils/.libs/cdsprpcd
 ```
-# Copy libadsprpc.so to Hexagon SDK
+# Copy libraries to Hexagon SDK
 It's time to hack around with the Hexagon SDK. Copy the library binaries to the SDK for the UbuntuARM target:
 ```
 $ cp src/lib/.libs/libadsprpc.so* $HEXAGON_SDK_ROOT/libs/common/remote/ship/UbuntuARM_Debug_aarch64/
+$ cp src/lib/.libs/libcdsprpc.so* $HEXAGON_SDK_ROOT/libs/common/remote/ship/UbuntuARM_Debug_aarch64/
 ```
 
 # Setup userspace tools on the DragonBoard
@@ -244,16 +247,29 @@ On db820c:
 ```
 $ sudo sh -c 'echo start > /sys/devices/platform/adsp-pil/remoteproc/remoteproc0/state'
 ```
+On qcs404 you can choose to boot the aDSP and/or the cDSP.
+```
+$ sudo sh -c 'echo start > /sys/devices/platform/remoteproc-adsp/remoteproc/remoteproc0/state'
+$ sudo sh -c 'echo start > /sys/devices/platform/remoteproc-cdsp/remoteproc/remoteproc1/state'
+```
 On some systems, the remoteproc device index might not be 0. Adapt the above line consequently (i.e .../remoteproc/remoteproc1/state).
+
+## Start the daemons (db820c and qcs404)
+On db820c and qcs404 you need to execute the daemon responsible for loading the hexagon code to the DSP.
+```
+$ sudo adsprpcd &
+```
+If you booted the cDSP on qsc404, launch the cDSP daemon
+```
+$ sudo cdsprpcd &
+```
 
 ## Run getserial
 You can test that everything works correctly by using the getserial tool from the Hexagon SDK. This tool queries the remote DSP serial number and prints it.
 
-On db820c you need to execute the adsprpcd daemon. This daemon is responsible for loading the hexagon code to the DSP.
-```
-$ sudo adsprpcd &
-```
-Then copy the getserial executable to the DragonBoard:
+Please note that getserial only runs on aDSP so it won't work if you boot the cDSP on qcs404.
+
+Copy the getserial executable to the DragonBoard:
 ```
 $ scp /PATH/TO/HEXAGON/SDK/tools/elfsigner/getserial/UbuntuARM_Release_aarch64/getserial linaro@DB_IP_ADDR:~/dev
 ```
