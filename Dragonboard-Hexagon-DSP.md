@@ -306,6 +306,10 @@ $ cd matrix_multi
 $ make V=hexagon_Debug_dynamic_toolv82_v60 tree
 $ make V=UbuntuARM_Debug_aarch64 tree
 ```
+If you wish to run the application on the qcs404 cDSP, use the CDSP_FLAG variable for the Linux target:
+```
+$ make V=UbuntuARM_Debug_aarch64 CDSP_FLAG=1 tree
+```
 The resulting binaries will be in the following folders:
 ```
 DSP: hexagon_Debug_dynamic_toolv82_v60/ship
