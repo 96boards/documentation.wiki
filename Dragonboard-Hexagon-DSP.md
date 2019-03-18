@@ -298,7 +298,7 @@ $ source /PATH/TO/HEXAGON/SDK/setup_sdk_env.source
 ## Get the matrix multiplication demo source code
 ```
 $ cd ~/dev
-$ git clone https://git.linaro.org/people/thierry.escande/matrix_multi.git
+$ git clone https://git.linaro.org/people/nicolas.dechesne/te/matrix_multi.git
 ```
 ## Build matrix_multi demo
 ```
