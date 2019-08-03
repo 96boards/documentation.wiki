@@ -1,1 +1,1 @@
-This page has moved [HERE](https://github.com/96boards/documentation/tree/master/consumer/hikey/getting-started)
+This page has moved [HERE](https://github.com/96boards/documentation/blob/master/ConsumerEdition/HiKey/README.md)
