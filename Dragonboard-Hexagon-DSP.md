@@ -11,7 +11,7 @@ This page will help you setting up your environment to execute code on the Hexag
 * [Test your setup](#test-your-setup)
 * [Building matrix_multi application](#building-matrix_multi-sample-app-on-the-host)
 * [Building calcuator application from SDK](#building-calculator-sample-app-on-the-host)
-* [Build and run TensorFlow Trained model with Hexagon NN on DB845c CDSP](#building-hexagon-nn-the-host)
+* [Build and run TensorFlow Trained model with Hexagon NN on DB845c CDSP](##building-tensorflow-trained-model-with-hexagon-nn-app-on-the-host)
 
 # Setup
 * Linux based host machine.
@@ -346,7 +346,8 @@ $ ./matrix_multi 0 10
 
 The matrix_multi example calculates the resulting matrix of multiplying two size x size matrices A and B, where A is a transposing matrix with a single 1 in each column and row and B has random values between 0..size-1 where size is the second parameter passed to the application. Pass 0 as first parameter to execute the multiplication on the remote DSP. Pass 1 to execute it on the application processor.
 
-## Build and run TensorFlow Trained model with Hexagon NN on DB845c CDSP.
+# Building TensorFlow Trained model with Hexagon NN app (On the host)
+## Build and run TensorFlow Trained model with Hexagon NN to run on DB845c CDSP.
 
 
 Note: These Steps are not replacement of original guides released as part of Hexagon SDK.
