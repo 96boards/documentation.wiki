@@ -10,6 +10,8 @@ This page will help you setting up your environment to execute code on the Hexag
 * [Setup userspace tools](#setup-userspace-tools-on-the-dragonboard)
 * [Test your setup](#test-your-setup)
 * [Building matrix_multi application](#building-matrix_multi-sample-app-on-the-host)
+* [Building calcuator application from SDK](#building-calculator-sample-app-on-the-host)
+* [Build and run TensorFlow Trained model with Hexagon NN on DB845c CDSP](#building-hexagon-nn-the-host)
 
 # Setup
 * Linux based host machine.
@@ -343,3 +345,134 @@ $ ./matrix_multi 0 10
 ```
 
 The matrix_multi example calculates the resulting matrix of multiplying two size x size matrices A and B, where A is a transposing matrix with a single 1 in each column and row and B has random values between 0..size-1 where size is the second parameter passed to the application. Pass 0 as first parameter to execute the multiplication on the remote DSP. Pass 1 to execute it on the application processor.
+
+## Build and run TensorFlow Trained model with Hexagon NN on DB845c CDSP.
+
+
+Note: These Steps are not replacement of original guides released as part of Hexagon SDK.
+These are the steps that I followed to be able to test DB845c CDSP with Hexagon nn.
+
+I have used Hexagon SDK 3.4.2 which has Hexagon NN released as part of SDK package
+
+Step 1: Compile Hexagon NN DSP library:
+```
+$ source $HEXAGON_SDK/setup_sdk_env.source
+$ cd $HEXAGON_SDK/libs/hexagon_nn/2.5/
+$ make tree VERBOSE=1 CDSP_FLAG=1 V=hexagon_Release_dynamic_toolv82_v65 V65=1
+
+```
+more info on Hexagon nn library at:
+https://usermanual.wiki/Document/80VB419110HexagonNNLibraryUserGuide.730950702.pdf
+
+Step 2: Download the Tensorflow imagenet Frozen protobuf.
+
+```
+$ curl http://download.tensorflow.org/models/image/imagenet/inception-2015-12-05.tgz -o /tmp/inceptionv3.tgz
+$ tar xzf /tmp/inceptionv3.tgz -C /tmp/
+
+```
+Then download and Install bazel and build tensorflow
+More instructions at https://docs.bazel.build/versions/master/install-ubuntu.html
+I have used Bazel 0.21.0 and TensorFlow 1.13.2 release version.
+
+```
+$ curl https://github.com/bazelbuild/bazel/releases/download/0.21.0/bazel-0.21.0-installer-linux-x86_64.sh
+$ curl https://github.com/tensorflow/tensorflow/archive/v1.13.2.tar.gz
+$ chmod +x bazel-0.21.0-installer-linux-x86_64.sh
+$ ./bazel-0.21.0-installer-linux-x86_64.sh --user
+$ tar -zxvf tensorflow-1.13.2.tar.gz 
+$ cd tensorflow-1.13.2
+$ ./configure
+```
+
+Step 3: Build transform_graph tool in tensorflow
+About tranform_graph https://github.com/tensorflow/tensorflow/blob/master/tensorflow/tools/graph_transforms/README.md#using-the-graph-transform-tool
+
+```
+$ bazel build tensorflow/tools/graph_transforms:transform_graph
+```
+Quantize protobuf using Graph Transform Tool
+
+```
+$ bazel-bin/tensorflow/tools/graph_transforms/transform_graph  --in_graph=/tmp/classify_image_graph_def.pb --out_graph=/tmp/inception_v3_quantized.pb  --inputs="Mul" --outputs='softmax'  --transforms='add_default_attributes strip_unused_nodes(type=float, shape="1,299,299,3") remove_nodes(op=Identity, op=CheckNumerics) fold_constants(ignore_errors=true) fold_batch_norms fold_old_batch_norms quantize_weights quantize_nodes fold_constants strip_unused_nodes sort_by_execution_order'
+
+```
+
+Then convert the quantized protobuf into a C file to be used by graph_app:
+
+```
+$ cd ../../
+$ virtualenv -p python2 env2
+$ source env2/bin/activate
+$ pip install -r environments/req2.txt
+$ cd -
+$ python ../../scripts/tensorflow_to_hexagon_nn.py /tmp/inception_v3_quantized.pb ./inceptionv3_v1.yaml > iv3.c
+
+```
+Step 4: Build hexgon nn graph_app and define graph via graph_init
+
+```
+$ cp iv3.c $HEXAGON_NN
+$ make -C $HEXAGON_NN tree  V=UbuntuARM_Debug_aarch64 CDSP_FLAG=1 V65=1 GRAPHINIT="iv3.c"
+
+```
+Step 5: Generate Testsig and sign ibhexagon_nn_skel.so with it.
+
+elfsigner tool takes SoC Serial number as input to generate a testsig, you can get serial number by using getserial
+
+```
+$ python tools/elfsigner/elfsigner.py -t $SERIAL_NUMBER
+$ python ./tools/elfsigner/elfsigner.py -i ./libs/hexagon_nn/2.5/hexagon_Release_dynamic_toolv82_v65/ship/libhexagon_nn_skel.so
+
+```
+Step 6: Push files to target
+
+```
+$ scp hexagon_nn/2.5/UbuntuARM_Debug_aarch64/ship/* linaro@DB_IP_ADDR:~/apps
+$ scp hexagon_nn/2.5/test/panda_299x299.dat linaro@DB_IP_ADDR:~/apps
+$ scp output/testsig*.so linaro@DB_IP_ADDR:~/dsp
+$ scp output/libhexagon_nn_skel.so linaro@DB_IP_ADDR:~/dsp
+
+```
+
+More Info to create new test images:
+
+```
+$ python ../../../examples/hexagon_nn/scripts/img_to_dat.py --root iv3 --input $YOUR_IMAGE_DIRECTORY --size 299 --mean_r 128 --mean_g 128 --mean_b 128 --div_scalar 128 --mul_scalar 128 --byte
+#.dat files will be generated in $YOUR_IMAGE_DIRECTORY_b folder
+$ scp $YOUR_IMAGE_DIRECTORY_b/*.dat linaro@DB_IP_ADDR:~/apps
+```
+
+Step 7: Run on DB845c
+
+```
+$ echo start >/sys/devices/platform/remoteproc-cdsp/remoteproc/remoteproc1/state
+#Run qrtr services if they have not already started
+$ qrtr-cfg 1 && qrtr-ns && rmtfs -v &
+#Mount dsp partition 
+$ mount /dev/disk/by-partlabel/dsp_a /dsp
+#export libcdsp path.
+$ export ADSP_LIBRARY_PATH=/dsp/cdsp
+#copy hexagon dsp library to library path at ADSP_LIBRARY_PATH
+$ cp ~/dsp/*.so /dsp/cdsp/
+#Start cdsp deamon
+$ cdsprpcd&
+#run the graph.
+$ ~/apps/graph_app --input_to_float 1 --iters 1 ~/apps/panda_299x299.dat
+#You should see some thing like this:
+Using <./panda_299x299.dat>
+filesize=268203 elementsize=1 height=299 width=299 depth=3
+Run!
+output size=4032
+Rank,Softmax,index,string
+0,0.954667,169,giant panda
+1,0.001520,7,lesser panda
+2,0.000926,61,brown bear
+3,0.000926,103,ice bear
+4,0.000396,82,French bulldog
+AppReported: 64300764
+```
+Thats it you are done testing tensorflow imagenet model graph using hexagon nn.
+
+
+
