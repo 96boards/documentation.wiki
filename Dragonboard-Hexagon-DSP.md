@@ -509,6 +509,12 @@ $ scp $YOUR_IMAGE_DIRECTORY_b/*.dat linaro@DB_IP_ADDR:~/apps
 Step 7: Run on DB845c
 
 ```
+#Build new fastrpc lib
+$ git clone -b  automake https://git.linaro.org/landing-teams/working/qualcomm/fastrpc.git
+$ cd fastrpc
+$ ./gitcompile
+$ make install
+# start cdsp if its not already started.
 $ echo start >/sys/devices/platform/remoteproc-cdsp/remoteproc/remoteproc1/state
 #Run qrtr services if they have not already started
 $ qrtr-cfg 1 && qrtr-ns && rmtfs -v &
