@@ -354,21 +354,27 @@ The matrix_multi example calculates the resulting matrix of multiplying two size
 $ source /PATH/TO/HEXAGON/SDK/setup_sdk_env.source
 ```
 ## Build calculator demo
+
 ```
 $ cd /PATH/TO/HEXAGON/SDK/examples/common/calculator
 $ make V=hexagon_Debug_dynamic_toolv81_v65 tree
 $ make V=UbuntuARM_Debug_aarch64 tree
 ```
+
 If you wish to run the application on the qcs404 cDSP, use the CDSP_FLAG variable for the Linux target:
+
 ```
 $ make V=hexagon_Debug_dynamic_toolv81_v65 CDSP_FLAG=1 tree
 $ make V=UbuntuARM_Debug_aarch64 CDSP_FLAG=1 tree
 ```
+
 The resulting binaries will be in the following folders:
+
 ```
 DSP: hexagon_Debug_dynamic_toolv81_v65/ship
 APPS: UbuntuARM_Debug_aarch64/ship
 ```
+
 ## Sign calculator dsp library
 
 elfsigner tool takes SoC Serial number as input to generate a testsig, you can get serial number by using getserial
@@ -378,13 +384,16 @@ $ python tools/elfsigner/elfsigner.py -t $SERIAL_NUMBER
 $ python ./tools/elfsigner/elfsigner.py -i ./examples/common/calculator/ hexagon_Debug_dynamic_toolv81_v65/ship/libcalculator_skel.so
 
 ```
+
 Copy the content to the DragonBoard:
+
 ```
 $ ssh linaro@DB_IP_ADDR mkdir /home/linaro/apps /home/linaro/dsp
 $ scp matrix_multi/UbuntuARM_Debug_aarch64/ship/* linaro@DB_IP_ADDR:~/apps
 ```
-```
+
 ssh to the DragonBoard and set the library path to the apps and dsp folders:
+
 ```
 $ sudo su
 $ export ADSP_LIBRARY_PATH=/home/linaro/dsp
@@ -392,10 +401,13 @@ $ export LD_LIBRARY_PATH=/home/linaro/apps
 ```
 
 Now you're ready to run the example:
+
 ```
 $ cd /home/linaro/apps
 $ ./calculator 0 10
 ```
+
+
 # Building TensorFlow Trained model with Hexagon NN app (On the host)
 ## Build and run TensorFlow Trained model with Hexagon NN to run on DB845c CDSP.
 
