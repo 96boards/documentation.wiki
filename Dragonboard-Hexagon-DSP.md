@@ -419,8 +419,8 @@ I have used Hexagon SDK 3.4.2 which has Hexagon NN released as part of SDK packa
 
 Step 1: Compile Hexagon NN DSP library:
 ```
-$ source $HEXAGON_SDK/setup_sdk_env.source
-$ cd $HEXAGON_SDK/libs/hexagon_nn/2.5/
+$ source $HEXAGON_SDK_ROOT/setup_sdk_env.source
+$ cd $HEXAGON_SDK_ROOT/libs/hexagon_nn/2.5/
 $ make tree VERBOSE=1 CDSP_FLAG=1 V=hexagon_Release_dynamic_toolv82_v65 V65=1
 
 ```
