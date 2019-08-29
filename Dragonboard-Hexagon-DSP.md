@@ -439,11 +439,11 @@ More instructions at https://docs.bazel.build/versions/master/install-ubuntu.htm
 I have used Bazel 0.21.0 and TensorFlow 1.13.2 release version.
 
 ```
-$ curl https://github.com/bazelbuild/bazel/releases/download/0.21.0/bazel-0.21.0-installer-linux-x86_64.sh
-$ curl https://github.com/tensorflow/tensorflow/archive/v1.13.2.tar.gz
+$ wget https://github.com/bazelbuild/bazel/releases/download/0.21.0/bazel-0.21.0-installer-linux-x86_64.sh
+$ wget https://github.com/tensorflow/tensorflow/archive/v1.13.2.tar.gz
 $ chmod +x bazel-0.21.0-installer-linux-x86_64.sh
-$ ./bazel-0.21.0-installer-linux-x86_64.sh --user
-$ tar -zxvf tensorflow-1.13.2.tar.gz 
+$ sh ./bazel-0.21.0-installer-linux-x86_64.sh --user
+$ tar -zxvf v1.13.2.tar.gz 
 $ cd tensorflow-1.13.2
 $ ./configure
 ```
