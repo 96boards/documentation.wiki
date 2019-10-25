@@ -10,8 +10,9 @@ This page will help you setting up your environment to execute code on the Hexag
 * [Setup userspace tools](#setup-userspace-tools-on-the-dragonboard)
 * [Test your setup](#test-your-setup)
 * [Building matrix_multi application](#building-matrix_multi-sample-app-on-the-host)
-* [Building calcuator application from SDK](#building-calculator-sample-app-on-the-host)
+* [Building calculator application from SDK](#building-calculator-sample-app-on-the-host)
 * [Build and run TensorFlow Trained model with Hexagon NN on DB845c CDSP](#building-tensorflow-trained-model-with-hexagon-nn-app-on-the-host)
+* [Running Inception v3 with SNPE](#running-snapdragon-neural-processing-engine-sdk-(snpe)-on-db845c)
 
 # Setup
 * Linux based host machine.
@@ -543,5 +544,99 @@ AppReported: 64300764
 ```
 Thats it you are done testing tensorflow imagenet model graph using hexagon nn.
 
+# Running Snapdragon Neural Processing Engine SDK (SNPE) on DB845c
 
+## Download and Setup a SNPE environment (on Host):
 
+Downloand from https://developer.qualcomm.com/software/qualcomm-neural-processing-sdk
+and follow Instructions in https://developer.qualcomm.com/docs/snpe/index.html to setup
+
+## Download Tensorflow Inception Model (on Host):
+
+Follow below instruction to download Tensorflow Inception model and convert to dlc format.
+You would need to install tensorflow before you do this as per step 1.
+
+https://developer.qualcomm.com/docs/snpe/model_conv_tensorflow.html
+
+## Copy SNPE libraries and model dlc to target :
+
+```
+$ ssh linaro@DB_IP_ADDR mkdir /home/linaro/snpe
+$ ssh linaro@DB_IP_ADDR mkdir /home/linaro/snpe/dsp /home/linaro/snpe/lib /home/linaro/snpe/bin
+$ ssh linaro@DB_IP_ADDR mkdir /home/linaro/inception_v3
+
+$ scp snpe-1.30.0.480/lib/aarch64-linux-gcc4.9/* linaro@DB_IP_ADDR:~/snpe/lib/
+$ scp snpe-1.30.0.480/bin/aarch64-linux-gcc4.9/* linaro@DB_IP_ADDR:~/snpe/bin/
+$ scp snpe-1.30.0.480/lib/dsp/*.so linaro@DB_IP_ADDR:~/snpe/dsp/
+
+$ scp -r snpe-1.30.0.480/models/inception_v3/data/cropped linaro@DB_IP_ADDR:~/inception_v3/
+$ scp snpe-1.30.0.480/models/inception_v3/data/target_raw_list.txt linaro@DB_IP_ADDR:~/inception_v3/
+$ scp snpe-1.30.0.480/inception_v3.dlc  linaro@DB_IP_ADDR:~/inception_v3/
+
+```
+
+## Setup DB845c and run SNPE sample (on Target):
+
+```
+root@linaro-alip:~# mount /dev/disk/by-partlabel/dsp_a /dsp
+root@linaro-alip:~# cp /home/linaro/snpe/dsp/* /dsp/cdsp/
+root@linaro-alip:~# export ADSP_LIBRARY_PATH=/dsp/cdsp
+root@linaro-alip:~# cdsprpcd&
+root@linaro-alip:~# export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/home/linaro/snpe/lib
+root@linaro-alip:~# export PATH=$PATH:/home/linaro/snpe/bin
+```
+
+## Run on CDSP
+
+```
+root@linaro-alip:~# cd /home/linaro/inception_v3
+root@linaro-alip:~# LD_PRELOAD=/usr/local/lib/libcdsprpc.so snpe-net-run --use_dsp --container ./inception_v3.dlc  --input_list target_raw_list.txt 
+
+hello snpe-net-run - fastrpc_apps_user.c:1580: Searching for fastrpc_shell_3 ...hello snpe-net-run - fastrpc_apps_user.c:1688: Successfully created user PD on domain 3 (attrs 0x0)-----------------------------------------------------------
+Model String: N/A
+SNPE v1.30.0.480
+-------------------------------------------------------------------------------
+Processing DNN input(s):
+cropped/notice_sign.raw
+Processing DNN input(s):
+cropped/plastic_cup.raw
+Processing DNN input(s):
+cropped/chairs.raw
+Processing DNN input(s):
+cropped/handicap_sign.raw
+Processing DNN input(s):
+cropped/trash_bin.raw
+```
+
+##Check results
+```
+root@linaro-alip:~# python /home/linaro/snpe-1.30.0.480/models/inception_v3/scripts/show_inceptionv3_classifications.py -i /home/linaro/snpe-1.30.0.480/models/inception_v3/data/target_raw_list.txt -o /home/linaro/inception_v3/output/ -l /home/linaro/snpe-1.30.0.480/models/inception_v3/tensorflow/imagenet_slim_labels.txt
+Classification results
+cropped/notice_sign.raw   0.144984 459 brass
+cropped/plastic_cup.raw   0.980529 648 measuring cup
+cropped/chairs.raw        0.311908 832 studio couch
+cropped/handicap_sign.raw 0.382252 920 street sign
+cropped/trash_bin.raw     0.746154 413 ashcan
+
+```
+
+## Kernel patches required for SNPE
+All the patches except below hack should be available in https://git.linaro.org/landing-teams/working/qualcomm/kernel.git/log/?h=integration-linux-qcomlt
+
+Use below hack to make SNPE happy.
+
+```
+diff --git a/arch/arm64/kernel/cpuinfo.c b/arch/arm64/kernel/cpuinfo.c
+index 05933c065732..91d996b1ba86 100644
+--- a/arch/arm64/kernel/cpuinfo.c
++++ b/arch/arm64/kernel/cpuinfo.c
+@@ -177,6 +177,7 @@ static int c_show(struct seq_file *m, void *v)
+                seq_printf(m, "CPU variant\t: 0x%x\n", MIDR_VARIANT(midr));
+                seq_printf(m, "CPU part\t: 0x%03x\n", MIDR_PARTNUM(midr));
+                seq_printf(m, "CPU revision\t: %d\n\n", MIDR_REVISION(midr));
++               seq_printf(m, "Hardware\t: Qualcomm Technologies, Inc SDA845\n");
+        }
+ 
+        return 0;
+```
+Thats it you are done testing Inception v3 model graph using SNPE.
