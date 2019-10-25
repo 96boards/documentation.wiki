@@ -12,7 +12,7 @@ This page will help you setting up your environment to execute code on the Hexag
 * [Building matrix_multi application](#building-matrix_multi-sample-app-on-the-host)
 * [Building calculator application from SDK](#building-calculator-sample-app-on-the-host)
 * [Build and run TensorFlow Trained model with Hexagon NN on DB845c CDSP](#building-tensorflow-trained-model-with-hexagon-nn-app-on-the-host)
-* [Running Inception v3 with SNPE](#running-snapdragon-neural-processing-engine-sdk-(snpe)-on-db845c)
+* [Running Inception v3 with SNPE](#running-snapdragon-neural-processing-engine-on-db845c)
 
 # Setup
 * Linux based host machine.
@@ -544,7 +544,7 @@ AppReported: 64300764
 ```
 Thats it you are done testing tensorflow imagenet model graph using hexagon nn.
 
-# Running Snapdragon Neural Processing Engine SDK (SNPE) on DB845c
+# Running Snapdragon Neural Processing Engine on DB845c
 
 ## Download and Setup a SNPE environment (on Host):
 
