@@ -544,11 +544,16 @@ AppReported: 64300764
 ```
 Thats it you are done testing tensorflow imagenet model graph using hexagon nn.
 
+## C++ HexagonNN Example:
+This example runs HexagonNN with ImageNet graph on DB845c Dragonboard with live categorizatio from camera input aswell as input images.
+
+https://git.linaro.org/people/srinivas.kandagatla/ImagenetCv.git/
+
 # Running Snapdragon Neural Processing Engine on DB845c
 
 ## Download and Setup a SNPE environment (on Host):
 
-Downloand from https://developer.qualcomm.com/software/qualcomm-neural-processing-sdk
+Download from https://developer.qualcomm.com/software/qualcomm-neural-processing-sdk
 and follow Instructions in https://developer.qualcomm.com/docs/snpe/index.html to setup
 
 ## Download Tensorflow Inception Model (on Host):
@@ -640,3 +645,8 @@ index 05933c065732..91d996b1ba86 100644
         return 0;
 ```
 Thats it you are done testing Inception v3 model graph using SNPE.
+
+## C++ SNPE Example:
+This example runs SNPE with MobileNet SSD graph on DB845c Dragonboard with live boxing from camera input
+
+https://git.linaro.org/people/srinivas.kandagatla/SNPEMobileNetCv.git/
